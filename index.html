@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sprint dependency forecast</title>
+<title>Dependency forecast — sprints &amp; flow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -88,7 +88,7 @@ section.collapsed .secbody{display:none}
 label{display:block}
 .lab{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--ink);margin-bottom:7px;display:flex;gap:6px;align-items:baseline}
 .lab em{font-style:normal;color:var(--ink-3);font-size:11.5px;font-weight:400}
-input[type=text],input[type=number],select,textarea{
+input[type=text],input[type=number],input[type=date],select,textarea{
   width:100%;font-family:inherit;font-size:14px;font-weight:400;padding:10px 13px;
   background:#fff;color:var(--ink);border:1px solid var(--rule-2);border-radius:10px;
   transition:border-color .15s ease, box-shadow .15s ease;
@@ -238,6 +238,69 @@ details[open] summary::before{content:"– "}
 .langswitch button + button{border-left:1px solid var(--ink)}
 .langswitch button:hover{background:var(--signal-soft)}
 .langswitch button[aria-pressed="true"]{background:var(--signal);color:var(--ink)}
+
+/* ---------- planning mode ---------- */
+.modeswitch{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden}
+.modeswitch button{border:none;border-radius:0;padding:5px 14px;font-size:12px;font-weight:600;background:#fff;color:var(--ink)}
+.modeswitch button + button{border-left:1px solid var(--ink)}
+.modeswitch button:hover{background:var(--signal-soft)}
+.modeswitch button[aria-pressed="true"]{background:var(--ink);color:var(--signal)}
+body.mode-flow [data-mode="sprint"], body.mode-sprint [data-mode="flow"]{display:none !important}
+
+.tag.comp{border-radius:5px}
+.tag.done{color:var(--ink-2);border-color:var(--rule-2);background:var(--paper)}
+button.mini{padding:3px 11px;font-size:11.5px;font-weight:500}
+button:disabled,button:disabled:hover{opacity:.4;cursor:not-allowed;background:#fff;border-color:var(--rule-2)}
+.req button.mini{margin-top:7px;background:#fff;border-color:var(--ink)}
+.req button.mini:hover{background:var(--ink);color:var(--signal)}
+.typepill{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+td input[type=date]{padding:7px 8px;font-size:12.5px}
+td input:disabled,td select:disabled{background:var(--paper);color:var(--ink-3);border-color:var(--rule)}
+.warnline{display:block;font-size:10.5px;color:var(--ink);background:var(--signal-soft);border-radius:6px;padding:2px 7px;margin-top:4px;line-height:1.35}
+
+/* flow forecast table */
+.ftable td{font-size:13px;padding:8px}
+.ftable td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ftable td .s{display:block;font-size:11.5px;font-weight:300;color:var(--ink-2);line-height:1.35}
+.ftable td .tag{white-space:nowrap}
+
+/* dependency monitor */
+.mon{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) minmax(200px,270px);gap:8px 22px;
+  align-items:center;padding:16px 0;border-top:1px solid var(--rule)}
+.mon:first-child{border-top:none}
+.mon .k{font-size:13.5px;font-weight:600;display:block;line-height:1.35}
+.mon .s{font-size:12px;color:var(--ink-2);font-weight:300;display:block;line-height:1.4;margin-top:3px}
+.mbar{position:relative;height:14px;background:#fff;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16);margin:20px 0}
+.mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;display:block}
+.mbar i.ontrack{background:var(--signal-soft);box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
+.mbar i.late50{background:var(--signal);box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
+.mbar i.broken{background:var(--ink)}
+.mbar i.done{background:var(--rule-2)}
+.mbar b{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--ink);border-radius:2px}
+.mbar b span{position:absolute;left:50%;transform:translateX(-50%);font-size:10px;font-weight:600;white-space:nowrap;color:var(--ink)}
+.mbar b.p50 span{top:-17px}
+.mbar b.p85 span{bottom:-17px}
+.mbar .need{position:absolute;top:-7px;bottom:-7px;width:0;border-left:2px dashed var(--ink-3)}
+.mnums{font-size:12px;line-height:1.6;color:var(--ink-2)}
+.mnums strong{color:var(--ink);font-weight:600}
+.mnums .tag{margin-bottom:4px}
+.mnums button.mini{margin-top:6px}
+@media (max-width:760px){ .mon{grid-template-columns:minmax(0,1fr)} }
+
+/* dependency timeline */
+.tl{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr);gap:9px 16px;align-items:center}
+.tltrack{position:relative;height:26px;background:var(--paper);border-radius:7px}
+.tltrack .w{position:absolute;top:6px;bottom:6px;border-radius:4px}
+.tltrack .w.a{background:var(--signal-soft);box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+.tltrack .w.b{background:var(--signal);box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
+.tltrack .w.c{background:var(--ink)}
+.tltrack .w.plan{background:transparent;box-shadow:none;border:1.5px dashed var(--ink)}
+.tltrack .need{position:absolute;top:2px;bottom:2px;width:3px;margin-left:-1px;background:var(--ink);border-radius:2px}
+.tltrack .now{position:absolute;top:-5px;bottom:-5px;width:0;border-left:1.5px dashed var(--ink-3)}
+.tlaxis{position:relative;height:16px;font-size:10.5px;color:var(--ink-3);font-weight:600}
+.tlaxis span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.tlaxis span.first{transform:none}
+.tlaxis span.last{transform:translateX(-100%)}
 </style>
 </head>
 <body>
@@ -253,6 +316,10 @@ details[open] summary::before{content:"– "}
       <span data-i18n="brand">Lean Agile Ninja</span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;margin-left:auto">
+    <div class="modeswitch" role="group" data-i18n-aria="mode.aria">
+      <button type="button" data-setmode="sprint" aria-pressed="true" data-i18n="mode.sprint">Sprints</button>
+      <button type="button" data-setmode="flow" aria-pressed="false" data-i18n="mode.flow">Flow</button>
+    </div>
     <button type="button" id="btn-collapse" class="ghost" style="padding:5px 14px;font-size:12px"></button>
     <div class="langswitch" role="group" aria-label="Language">
       <button type="button" data-lang="en" aria-pressed="true">EN</button>
@@ -263,17 +330,37 @@ details[open] summary::before{content:"– "}
   <p class="eyebrow" data-i18n="hdr.eyebrow">Flow forecasting</p>
   <h1 data-i18n="hdr.title">Cross-team dependency forecast</h1>
   <div class="rule"></div>
-  <p class="sub" data-i18n="hdr.sub"></p>
+  <p class="sub" data-i18n="hdr.sub" data-i18n-flow="hdr.sub.flow"></p>
 </header>
 
 <section>
   <div class="sechead">
-    <h2><span class="num">1</span><span data-i18n="s1.title">Delivery history</span></h2>
-    <span class="hint" data-i18n="s1.hint"></span>
+    <h2><span class="num">1</span><span data-i18n="s1.title" data-i18n-flow="f1.title">Delivery history</span></h2>
+    <span class="hint" data-i18n="s1.hint" data-i18n-flow="f1.hint"></span>
   </div>
   <div class="panel">
     <div class="grid-params">
-      <label style="grid-column:1/-1">
+      <label style="grid-column:1/-1" data-mode="flow">
+        <span class="lab"><span data-i18n="f1.tp"></span> <em data-i18n="f1.tp.em"></em></span>
+        <textarea id="f-throughput" rows="4" spellcheck="false">1, 0, 2, 1, 0, 1, 3, 0, 1, 2, 1, 0, 0, 2, 1, 1, 0, 2, 1, 1, 0, 3, 1, 0, 1, 2, 0, 1, 1, 2</textarea>
+      </label>
+      <label data-mode="flow">
+        <span class="lab"><span data-i18n="f1.wip"></span> <em data-i18n="f1.wip.em"></em></span>
+        <input type="number" id="f-wip" value="4" min="1" max="99">
+      </label>
+      <label data-mode="flow">
+        <span class="lab"><span data-i18n="f1.inprog"></span> <em data-i18n="f1.inprog.em"></em></span>
+        <input type="number" id="f-inprog" value="3" min="0" max="99">
+      </label>
+      <label data-mode="flow">
+        <span class="lab"><span data-i18n="f1.start"></span></span>
+        <input type="date" id="f-start">
+      </label>
+      <label data-mode="flow">
+        <span class="lab"><span data-i18n="f1.conf"></span> <em>%</em></span>
+        <input type="number" id="f-conf" value="85" min="50" max="99" step="1">
+      </label>
+      <label style="grid-column:1/-1" data-mode="sprint">
         <span class="lab"><span data-i18n="s1.completed"></span> <em data-i18n="s1.completed.em"></em></span>
         <textarea id="p-throughput" rows="8" spellcheck="false">S-14: 5, 3, 8, 3, 2
 S-15: 3, 3, 5, 5, 2
@@ -286,7 +373,7 @@ S-21: 5, 5, 8, 3
 S-22: 3, 2, 3, 5, 5, 3
 S-23: 8, 5, 3</textarea>
       </label>
-      <label>
+      <label data-mode="sprint">
         <span class="lab"><span data-i18n="s1.sprintlen"></span> <em data-i18n="s1.sprintlen.em"></em></span>
         <input type="number" id="p-sprintlen" value="10" min="1" max="60">
       </label>
@@ -294,7 +381,7 @@ S-23: 8, 5, 3</textarea>
         <span class="lab"><span data-i18n="s1.late"></span> <em data-i18n="s1.late.em"></em></span>
         <input type="number" id="p-late" value="34" min="0" max="100" step="1">
       </label>
-      <label>
+      <label data-mode="sprint">
         <span class="lab"><span data-i18n="s1.horizon"></span></span>
         <input type="number" id="p-horizon" value="3" min="1" max="6">
       </label>
@@ -302,7 +389,7 @@ S-23: 8, 5, 3</textarea>
         <span class="lab"><span data-i18n="s1.runs"></span></span>
         <input type="number" id="p-runs" value="3000" min="200" max="20000" step="100">
       </label>
-      <label>
+      <label data-mode="sprint">
         <span class="lab"><span data-i18n="s1.basis"></span> <em data-i18n="s1.basis.em"></em></span>
         <select id="p-basis">
           <option value="both" selected data-i18n="s1.basis.both"></option>
@@ -310,7 +397,7 @@ S-23: 8, 5, 3</textarea>
           <option value="items" data-i18n="s1.basis.items"></option>
         </select>
       </label>
-      <label>
+      <label data-mode="sprint">
         <span class="lab"><span data-i18n="s1.backfill"></span> <em data-i18n="s1.backfill.em"></em></span>
         <select id="p-backfill">
           <option value="1" selected data-i18n="s1.backfill.yes"></option>
@@ -319,7 +406,18 @@ S-23: 8, 5, 3</textarea>
       </label>
     </div>
     <div class="capwrap">
-      <div class="captable" role="table">
+      <div class="captable" role="table" data-mode="flow">
+        <span class="ch" data-i18n="f1.cap.title"></span>
+        <span class="ch num50" data-i18n="s1.cap.typ"></span>
+        <span class="ch num85" data-i18n="s1.cap.safe"></span>
+        <span data-i18n="f1.cap.day"></span>
+        <span class="v mono num50" id="fcap-d50">—</span>
+        <span class="v mono num85" id="fcap-d85">—</span>
+        <span data-i18n="f1.cap.week"></span>
+        <span class="v mono num50" id="fcap-w50">—</span>
+        <span class="v mono num85" id="fcap-w85">—</span>
+      </div>
+      <div class="captable" role="table" data-mode="sprint">
         <span class="ch" data-i18n="s1.cap.title"></span>
         <span class="ch num50" data-i18n="s1.cap.typ"></span>
         <span class="ch num85" data-i18n="s1.cap.safe"></span>
@@ -331,15 +429,16 @@ S-23: 8, 5, 3</textarea>
         <span class="v mono num85" id="cap-p85">—</span>
       </div>
       <div class="row" style="gap:12px;align-content:start">
-        <div class="stat"><span class="v mono" id="s-size">—</span><span class="k" data-i18n="s1.stat.size"></span></div>
+        <div class="stat" data-mode="sprint"><span class="v mono" id="s-size">—</span><span class="k" data-i18n="s1.stat.size"></span></div>
         <div class="stat"><span class="v mono" id="s-deps">—</span><span class="k" data-i18n="s1.stat.deps"></span></div>
         <div class="stat"><span class="v mono" id="s-checked">—</span><span class="k" data-i18n="s1.stat.checked"></span></div>
       </div>
     </div>
-    <p class="note" style="margin-top:16px;font-size:13px" data-i18n="s1.cap.note"></p>
-    <p class="note" style="margin-top:18px;font-size:13px" data-i18n="s1.note"></p>
+    <p class="note" style="margin-top:16px;font-size:13px" data-i18n="s1.cap.note" data-mode="sprint"></p>
+    <p class="note" style="margin-top:18px;font-size:13px" data-i18n="s1.note" data-mode="sprint"></p>
+    <p class="note" style="margin-top:16px;font-size:13px" data-i18n="f1.note" data-mode="flow"></p>
     <p class="note" style="margin-top:10px;font-size:13px" data-i18n="s1.note3"></p>
-    <p class="note" style="margin-top:10px;font-size:13px" data-i18n="s1.note2"></p>
+    <p class="note" style="margin-top:10px;font-size:13px" data-i18n="s1.note2" data-mode="sprint"></p>
   </div>
 </section>
 
@@ -349,13 +448,24 @@ S-23: 8, 5, 3</textarea>
     <span class="hint" data-i18n="s2.hint"></span>
   </div>
   <div class="panel">
+    <div class="grid-params" style="margin-bottom:22px">
+      <label>
+        <span class="lab"><span data-i18n="s2.daycount"></span> <em data-i18n="s2.daycount.em"></em></span>
+        <select id="p-daycount">
+          <option value="work" selected data-i18n="s2.dc.work"></option>
+          <option value="cal" data-i18n="s2.dc.cal"></option>
+        </select>
+      </label>
+    </div>
     <div class="tblwrap">
       <table>
         <thead>
           <tr>
-            <th style="width:32%" data-i18n="s2.th.team"></th>
-            <th style="width:26%" data-i18n="s2.th.p85"></th>
-            <th style="width:20%" data-i18n="s2.th.absorb"></th>
+            <th style="width:24%" data-i18n="s2.th.team"></th>
+            <th style="width:15%" data-i18n="s2.th.type"></th>
+            <th style="width:13%" data-i18n="s2.th.p50"></th>
+            <th style="width:13%" data-i18n="s2.th.p85"></th>
+            <th style="width:14%" data-i18n="s2.th.absorb" data-mode="sprint"></th>
             <th data-i18n="s2.th.load"></th>
             <th></th>
           </tr>
@@ -365,6 +475,7 @@ S-23: 8, 5, 3</textarea>
     </div>
     <div class="row" style="margin-top:16px">
       <button id="btn-addteam" data-i18n="s2.add"></button>
+      <button id="btn-addcomp" data-i18n="s2.addcomp"></button>
     </div>
     <p class="note" style="margin-top:16px;font-size:13px" data-i18n="s2.note"></p>
   </div>
@@ -381,11 +492,13 @@ S-23: 8, 5, 3</textarea>
         <thead>
           <tr>
             <th></th>
-            <th style="width:14%" data-i18n="s3.th.key"></th>
+            <th style="width:11%" data-i18n="s3.th.key"></th>
             <th data-i18n="s3.th.summary"></th>
-            <th style="width:9%" data-i18n="s3.th.points"></th>
-            <th style="width:18%" data-i18n="s3.th.team"></th>
-            <th style="width:17%" data-i18n="s3.th.state"></th>
+            <th style="width:7%" data-i18n="s3.th.points"></th>
+            <th style="width:15%" data-i18n="s3.th.team"></th>
+            <th style="width:15%" data-i18n="s3.th.state"></th>
+            <th style="width:11%" data-i18n="s3.th.raised"></th>
+            <th style="width:11%" data-i18n="s3.th.answered"></th>
             <th></th>
           </tr>
         </thead>
@@ -419,7 +532,7 @@ S-23: 8, 5, 3</textarea>
   </div>
 </section>
 
-<section>
+<section data-mode="sprint">
   <div class="sechead">
     <h2><span class="num">4</span><span data-i18n="s4.title">Forecast</span></h2>
     <span class="hint" id="run-hint" data-i18n="s4.hint"></span>
@@ -440,7 +553,7 @@ S-23: 8, 5, 3</textarea>
   <p class="note" style="margin-top:18px" data-i18n="s4.note"></p>
 </section>
 
-<section>
+<section data-mode="sprint">
   <div class="sechead">
     <h2><span class="num">5</span><span data-i18n="s5.title">What to start, what to raise</span></h2>
     <span class="hint" id="plan-hint"></span>
@@ -479,17 +592,71 @@ S-23: 8, 5, 3</textarea>
   <div id="plan-late"></div>
 </section>
 
+<section data-mode="flow">
+  <div class="sechead">
+    <h2><span class="num">4</span><span data-i18n="fl4.title">Flow forecast</span></h2>
+    <span class="hint" id="fl-hint"></span>
+  </div>
+  <div class="row" style="margin-bottom:18px">
+    <button class="primary" id="btn-run-f" data-i18n="s4.run"></button>
+    <button class="ghost" id="btn-csv-f" data-i18n="s4.csv"></button>
+  </div>
+  <div class="panel">
+    <div class="summary" id="fl-summary" style="margin-top:0"></div>
+    <div class="tblwrap" style="margin-top:22px" id="fl-table"></div>
+    <p class="note" style="margin-top:18px;font-size:13px" data-i18n="fl4.note"></p>
+  </div>
+</section>
+
+<section data-mode="flow">
+  <div class="sechead">
+    <h2><span class="num">5</span><span data-i18n="fl5.title">Raise dependencies in advance</span></h2>
+    <span class="hint" id="fr-hint"></span>
+  </div>
+  <div class="panel">
+    <div class="summary" id="fr-summary" style="margin-top:0"></div>
+    <p class="note" style="margin-top:18px;font-size:13px" data-i18n="fl5.note"></p>
+  </div>
+  <div class="board" id="fr-board" style="margin-top:16px"></div>
+  <div class="handoff" id="fr-timeline"></div>
+</section>
+
 <section>
-  <div class="sechead"><h2><span class="num">6</span><span data-i18n="s6.title">Where the waiting goes</span></h2></div>
+  <div class="sechead">
+    <h2><span class="num">6</span><span data-i18n="mon.title">Dependency monitor</span></h2>
+    <span class="hint" data-i18n="mon.hint"></span>
+  </div>
+  <div class="panel">
+    <div class="grid-params">
+      <label>
+        <span class="lab"><span data-i18n="mon.filter"></span></span>
+        <select id="mon-filter"></select>
+      </label>
+    </div>
+    <div class="summary" id="mon-summary"></div>
+    <div id="mon-list" style="margin-top:22px"></div>
+    <div class="legend" id="mon-legend"></div>
+    <div id="mon-done" style="margin-top:22px"></div>
+    <div id="mon-calib" style="margin-top:22px"></div>
+    <p class="note" style="margin-top:20px;font-size:13px" data-i18n="mon.note"></p>
+  </div>
+</section>
+
+<section>
+  <div class="sechead"><h2><span class="num">7</span><span data-i18n="s6.title">Where the waiting goes</span></h2></div>
   <div class="panel" id="teamload"></div>
 </section>
 
 <section>
-  <div class="sechead"><h2><span class="num">7</span><span data-i18n="s7.title">Method</span></h2></div>
+  <div class="sechead"><h2><span class="num">8</span><span data-i18n="s7.title">Method</span></h2></div>
   <div class="panel">
-    <p class="note" data-i18n="s7.p1"></p>
-    <p class="note" style="margin-top:12px" data-i18n="s7.p2"></p>
-    <p class="note" style="margin-top:12px" data-i18n="s7.p3"></p>
+    <p class="note" data-i18n="s7.p1" data-mode="sprint"></p>
+    <p class="note" style="margin-top:12px" data-i18n="s7.p2" data-mode="sprint"></p>
+    <p class="note" style="margin-top:12px" data-i18n="s7.p3" data-mode="sprint"></p>
+    <p class="note" data-i18n="fm.p1" data-mode="flow"></p>
+    <p class="note" style="margin-top:12px" data-i18n="fm.p2" data-mode="flow"></p>
+    <p class="note" style="margin-top:12px" data-i18n="mm.p1"></p>
+    <p class="note" style="margin-top:12px" data-i18n="mm.p2"></p>
   </div>
 </section>
 
@@ -509,6 +676,19 @@ var STR = {
     "hdr.eyebrow": "Flow forecasting",
     "hdr.title": "Cross-team dependency forecast",
     "hdr.sub": "Feed it what your team actually finished each sprint and a backlog labelled with the teams you depend on. It simulates the next few sprints against your measured discovery rate and each team's 85th-percentile response time, then shows where the work is likely to land — and how much capacity to hold back for the dependencies nobody has spotted yet.",
+
+    "hdr.sub.flow": "No sprints? Feed it how many items your team finishes per day and a backlog labelled with the teams and competences you depend on. It forecasts when each item is likely to be pulled, gives the date each dependency has to be raised so the answer is back before the work starts, and keeps a clock on every request already raised — time elapsed, time left to P50 and P85, and which dependencies are broken.",
+    "mode.sprint": "Sprints", "mode.flow": "Flow", "mode.aria": "Planning approach",
+
+    "f1.title": "Flow history",
+    "f1.hint": "Items finished per day — no sprints needed",
+    "f1.tp": "Daily throughput", "f1.tp.em": "items finished each day, oldest first — include the zeros",
+    "f1.wip": "WIP limit", "f1.wip.em": "items in progress at once",
+    "f1.inprog": "In progress now", "f1.inprog.em": "already started, ahead of the backlog",
+    "f1.start": "Forecast from",
+    "f1.conf": "Confidence target",
+    "f1.cap.title": "Throughput", "f1.cap.day": "Items per day", "f1.cap.week": "Items per week",
+    "f1.note": "Each simulated day replays one real day drawn at random from this history, so slow days and bursts both stay possible. Backlog items are pulled in priority order whenever a WIP slot frees up: free slots are filled today, then one new item for every item finished. Points are ignored in this mode — a flow forecast counts items. Days follow the setting in the next section: with working days, list only working days; with calendar days, include the weekends as zeros.",
 
     "s1.title": "Delivery history",
     "s1.hint": "One sprint per line — the size of every item completed",
@@ -535,19 +715,28 @@ var STR = {
     "s1.stat.checked": "Backlog checked for dependencies",
     "s1.note": "Each simulated sprint replays a real one drawn at random from this history — by default its item count <em>and</em> its point total both act as a ceiling, so a sprint of six small items and a sprint of three big ones stay distinct possibilities. If your team is limited by one and not the other, say so above.",
 
-    "s2.title": "Teams you depend on",
-    "s2.hint": "85th percentile, not the average — the delay you can plan against",
-    "s2.th.team": "Team", "s2.th.p85": "Response time · P85 (days)",
+    "s2.title": "Teams & competences you depend on",
+    "s2.hint": "P50 is the typical answer, P85 the one you plan against",
+    "s2.th.team": "Team or competence", "s2.th.type": "Type",
+    "s2.th.p50": "P50 (days)", "s2.th.p85": "P85 (days)",
     "s2.th.absorb": "Sprints absorbed", "s2.th.load": "Backlog waiting on them",
-    "s2.add": "Add team",
-    "s2.empty": "No teams yet. Add the teams this one waits on.",
+    "s2.add": "Add team", "s2.addcomp": "Add competence",
+    "s2.type.team": "Team", "s2.type.comp": "Competence",
+    "s2.daycount": "Count response times in", "s2.daycount.em": "applies to every date below",
+    "s2.dc.work": "Working days (Mon–Fri)", "s2.dc.cal": "Calendar days",
+    "s2.p50bad": "P50 must be below P85 — ignored, P85 alone is used",
+    "s2.p50auto": "Leave blank to derive it from P85",
+    "s2.load.mon": "{a} raised · {b} broken",
+    "s2.empty": "No teams yet. Add the teams and competences this one waits on.",
     "s2.within": "within 1 sprint",
-    "s2.note": "The 85th percentile is the number you commit against: 85% of requests to that team come back within it. The simulation draws each delay from a distribution fitted to it, so most waits are shorter and a few are much longer. A team whose P85 exceeds your sprint length cannot be absorbed inside a sprint — those items are flagged on the board.",
+    "s2.note": "A <strong>competence</strong> is a skill you have to borrow rather than a team you hand work to — a DBA, legal review, an accessibility specialist. Both are planned the same way. The 85th percentile is the number you commit against: 85% of requests come back within it. The 50th percentile is the typical answer and the point where a request starts to need chasing. Give both and waits are drawn from a curve through both points; give only P85 and P50 is derived from it. A P85 longer than your sprint cannot be absorbed inside a sprint — those items are flagged on the board.",
 
     "s3.title": "Backlog",
     "s3.hint": "Top of the list is highest priority",
     "s3.th.key": "Jira key", "s3.th.summary": "Summary", "s3.th.points": "Points",
-    "s3.th.team": "Depends on team", "s3.th.state": "Dependency state",
+    "s3.th.team": "Depends on", "s3.th.state": "Dependency state",
+    "s3.th.raised": "Raised on", "s3.th.answered": "Answered on",
+    "s3.grp.team": "Teams", "s3.grp.comp": "Competences",
     "s3.ph.key": "ABC-123", "s3.ph.summary": "Short summary", "s3.ph.team": "Security",
     "s3.state.unassessed": "Not checked yet", "s3.state.clear": "Checked — no dependency",
     "s3.state.waiting": "Waiting on them", "s3.state.ready": "Already satisfied",
@@ -556,7 +745,7 @@ var STR = {
     "s3.add": "Add item", "s3.demo": "Load demo backlog", "s3.clear": "Clear all",
     "s3.tmpl": "Download .xlsx template", "s3.savejson": "Export setup (.json)", "s3.loadjson": "Import setup (.json)",
     "s3.drop": "Import a spreadsheet", "s3.dropor": "Drop an .xlsx / .xls / .csv here, or", "s3.choose": "choose a file",
-    "s3.cols": "Backlog columns: <span class=\"mono\">key</span>, <span class=\"mono\">summary</span>, <span class=\"mono\">points</span> (or story points / estimate), <span class=\"mono\">depends on team</span> (or team / dependency), <span class=\"mono\">labels</span>, <span class=\"mono\">state</span>. A second sheet named <span class=\"mono\">Throughput</span> replaces the delivery history.",
+    "s3.cols": "Backlog columns: <span class=\"mono\">key</span>, <span class=\"mono\">summary</span>, <span class=\"mono\">points</span> (or story points / estimate), <span class=\"mono\">depends on team</span> (or team / dependency), <span class=\"mono\">labels</span>, <span class=\"mono\">state</span>, <span class=\"mono\">raised on</span>, <span class=\"mono\">answered on</span>. A <span class=\"mono\">competence</span> column names a skill instead of a team. A second sheet named <span class=\"mono\">Throughput</span> replaces the delivery history — sprint rows in sprint mode, one number per day in flow mode.",
     "s3.details": "How teams and labels are read",
     "s3.details.body": "The team column takes a name — <span class=\"mono\">Security</span>, <span class=\"mono\">UX</span>, anything. Names that are new get added to the team table with a placeholder P85 you can correct. A <span class=\"mono\">labels</span> column containing <span class=\"mono\">dep</span> or <span class=\"mono\">blocked</span> marks the item as waiting; one containing <span class=\"mono\">ready</span> or <span class=\"mono\">resolved</span> marks the dependency as already satisfied. An explicit <span class=\"mono\">state</span> column wins. An item marked as waiting with no named team is parked against <span class=\"mono\">Unassigned</span>.",
 
@@ -621,18 +810,102 @@ var STR = {
     "s6.empty": "Add teams and backlog items to see where the waiting accumulates.",
     "s6.note": "Backlog points waiting on each team, plus the points the simulation expects to discover late. The second number is the one that never appears on a board.",
     "s6.row": "{known} known · {surprise} expected · P85 {p85}d",
+    "s6.row.flow": "{known} known · {surprise} expected items · P85 {p85}d",
+    "s6.note.flow": "Backlog items waiting on each team or competence, plus the items expected to turn out dependent once someone looks. The second number is the one that never appears on a board.",
     "s6.lg.known": "labelled in the backlog", "s6.lg.late": "expected to surface late",
 
     "s7.title": "Method",
     "s7.p1": "Each run walks forward sprint by sprint. Every simulated sprint replays one real sprint drawn at random from your delivery history: its point total and its item count are both spent as the team works down the backlog in priority order. Sampling whole sprints rather than an average keeps the covariance between size and count intact — a sprint of six twos and a sprint of two eights are different shapes of capacity, and both stay possible.",
-    "s7.p2": "The first time an item is picked up, the model rolls its dependency. An item labelled against a team waits on that team. An unlabelled item turns out to have a dependency with probability equal to your discovery rate, and the team it lands on is drawn in proportion to how often each team already appears in the labelled backlog. The wait itself is drawn from an exponential distribution fitted so its 85th percentile matches the figure you entered — mean = P85 ÷ 1.897 — which puts most waits well under the P85 and a long tail above it. The wait is assumed to start at a random point in the sprint, so a wait shorter than a sprint sometimes still lands inside it and sometimes tips over the edge — a team with a P85 of six days costs you far less than one with eighteen. Anything that tips over frees its capacity for whatever is next in the backlog.",
+    "s7.p2": "The first time an item is picked up, the model rolls its dependency. An item labelled against a team waits on that team. An unlabelled item turns out to have a dependency with probability equal to your discovery rate, and the team it lands on is drawn in proportion to how often each team already appears in the labelled backlog. The wait itself is drawn from that team's response-time curve (see below), which puts most waits well under the P85 and a long tail above it. A request that was already raised only has its remaining wait left, counted from today. The wait is assumed to start at a random point in the sprint, so a wait shorter than a sprint sometimes still lands inside it and sometimes tips over the edge — a team with a P85 of six days costs you far less than one with eighteen. Anything that tips over frees its capacity for whatever is next in the backlog.",
     "s7.p3": "The figure at the foot of each column is <span class=\"mono\">unlabelled points × discovery rate × (expected wait ÷ sprint length)</span>, where the expected wait is the weighted mean across the teams. It is a diagnostic showing how much of that column rests on dependencies nobody has spotted — the simulation has already accounted for it, so do not subtract it from capacity a second time.",
+
+    "s5.held.raised": "raised {date}",
+    "s5.hand.raised": "raised {date}, start in {b} · {d}d left",
+
+    "fl4.title": "Flow forecast",
+    "fl4.hint": "{runs} {w} · replaying {n} recorded days",
+    "fl4.empty": "Add backlog items to see a flow forecast.",
+    "fl4.th.key": "Item", "fl4.th.dep": "Depends on",
+    "fl4.th.pull50": "Pulled · P50", "fl4.th.pullE": "Pulled · earliest at {p}",
+    "fl4.th.done50": "Done · P50", "fl4.th.doneC": "Done · {p}",
+    "fl4.th.status": "Dependency",
+    "fl4.stat.done.k": "whole backlog done · P50",
+    "fl4.stat.doneC.k": "whole backlog done · {p} confidence",
+    "fl4.stat.deps": "{n} {w}", "fl4.stat.deps.k": "waiting on other teams · {m} not raised yet",
+    "fl4.stat.broken.k": "broken — past P85, still open",
+    "fl4.stat.unchecked.k": "not checked for dependencies",
+    "fl4.note": "“Pulled · earliest” is the early end of the forecast: at your confidence target the team reaches the item no sooner than this date, which makes it the deadline for having its dependency answered. “Done” dates come from the same simulation. A blocked item does not stall the flow model — it shows up as a risk in the right-hand column instead, which is the cue to raise earlier or reorder.",
+
+    "st.raisenow": "raise now", "st.raiselate": "raise now · {d}d late", "st.raiseby": "raise by {date}",
+    "st.raised.ok": "raised {date} · on time", "st.raised.risk": "raised {date} · at risk",
+    "st.raised.block": "raised {date} · will block",
+    "st.ready": "answered", "st.checkby": "check by {date}",
+    "btn.raised": "Mark raised today", "btn.answered": "Mark answered",
+
+    "fl5.title": "Raise dependencies in advance",
+    "fl5.hint": "Today {date} · {p} confidence",
+    "fl5.note": "Raise-by is the earliest date the team is likely to pull the item, minus the team's response time at your confidence target — at 85% that is exactly its P85. Raise on that date and the answer is back before the work starts in at least that share of cases. “Check for hidden dependencies” gives the date an unchecked item should be looked at, leaving enough time to raise whatever you find.",
+    "fl5.stat.now.k": "must be raised now",
+    "fl5.stat.soon.k": "raise within a week",
+    "fl5.stat.later.k": "raise later",
+    "fl5.stat.raised.k": "raised, waiting for an answer",
+    "fl5.stat.check.k": "to check for hidden dependencies",
+    "fl5.lane.now": "Raise now", "fl5.lane.soon": "Raise this week",
+    "fl5.lane.later": "Raise later", "fl5.lane.check": "Check for hidden dependencies",
+    "fl5.none": "Nothing here.",
+    "fl5.card": "raise by {date} · needed {need} · {d}d turnaround at {p}",
+    "fl5.card.late": "{d}d past the raise-by date — even raised today, expect the answer after the work is pulled ({need})",
+    "fl5.card.check": "check by {date} · pulled from {need}",
+    "fl5.tl.title": "Dependency timeline",
+    "fl5.tl.note": "One row per dependency. Dashed outline: the response window if it is raised on its raise-by date (or today, if that has passed). Solid: requests already raised — pale up to P50, yellow from P50 to P85, black once overdue. The black tick is the earliest likely pull date; the dashed line is today.",
+    "fl5.tl.none": "No dependencies in the backlog.",
+    "fl5.tl.today": "today",
+
+    "mon.title": "Dependency monitor",
+    "mon.hint": "A clock on every request already raised",
+    "mon.filter": "Show",
+    "mon.all": "All teams and competences",
+    "mon.stat.active.k": "raised, waiting for an answer",
+    "mon.stat.ok.k": "on track — before P50",
+    "mon.stat.p50.k": "past P50 — follow up",
+    "mon.stat.broken.k": "broken — past P85",
+    "mon.stat.done.k": "answered · median {d}d",
+    "mon.stat.done.k0": "answered",
+    "mon.empty": "No raised dependencies yet. Set a “Raised on” date in the backlog — or press “Mark raised today” on a card — to start the clock.",
+    "mon.raised": "Raised {date} · <strong>{e}</strong> {w} elapsed",
+    "mon.p50.in": "P50 {date} · in {d} {w}",
+    "mon.p50.today": "P50 {date} · today",
+    "mon.p50.past": "P50 {date} · passed {d} {w} ago",
+    "mon.p85.in": "P85 {date} · <strong>{d} {w} left</strong>",
+    "mon.p85.today": "P85 {date} · <strong>due today</strong>",
+    "mon.p85.past": "P85 {date} · <strong>overdue by {d} {w}</strong>",
+    "mon.pct": "{p} of requests here are answered faster",
+    "mon.need": "needed by {date}",
+    "mon.need.risk": "needed by {date} · <strong>P85 lands after it</strong>",
+    "mon.st.ontrack": "on track", "mon.st.late50": "past P50", "mon.st.broken": "broken", "mon.st.done": "answered",
+    "mon.lg.ontrack": "elapsed, before P50", "mon.lg.late50": "elapsed, past P50", "mon.lg.broken": "elapsed, past P85",
+    "mon.lg.marks": "P50 / P85", "mon.lg.need": "needed by",
+    "mon.done.title": "Answered requests",
+    "mon.done.th.item": "Item", "mon.done.th.team": "Depends on", "mon.done.th.raised": "Raised",
+    "mon.done.th.answered": "Answered", "mon.done.th.took": "Took", "mon.done.th.vs": "Against forecast",
+    "mon.v.p50": "within P50", "mon.v.p85": "within P85", "mon.v.broken": "beyond P85 — broken",
+    "mon.cal.title": "Calibration from answered requests",
+    "mon.cal.note": "What the answered requests say about each team, next to what you entered. Once a team has five or more answers you can adopt the observed figures.",
+    "mon.cal.row": "{n} answered · observed P50 {o50}d / P85 {o85}d · entered P50 {e50}d / P85 {e85}d",
+    "mon.cal.apply": "Use observed",
+    "mon.note": "Elapsed time runs from the “Raised on” date to today, or to the answer. P50 and P85 are the response times you entered for that team: half of requests come back by P50, 85% by P85. Past P50 is the moment to follow up. Past P85 the dependency is <strong>broken</strong>: it is now slower than 85% of requests, and nothing in the forecast should rely on it arriving on the usual curve.",
+
+    "fm.p1": "Flow mode has no timebox. Each run walks forward one day at a time; every simulated day replays one real day from your throughput history. The first free WIP slots are filled today, and after that each finished item lets the next backlog item in, in priority order. The day the k-th finish happens across thousands of runs gives a distribution for when each item is pulled and when it is done — the P50 and the dates at your confidence target are read straight from it.",
+    "fm.p2": "Raising in advance works backwards from that. For each known dependency that has not been raised, raise-by = earliest likely pull date − response time at your confidence target. For an unchecked item, check-by = earliest likely pull date − the average response time of the teams you depend on, so that a dependency found during the check can still be raised in time. For a request already raised, the remaining wait is compared against the pull date: answer at P50 later than the P50 pull means it will block; answer at your confidence target later than the earliest pull means it is at risk.",
+    "mm.p1": "Response times. Each team or competence has a P85 and, optionally, a P50. With both, waits are drawn from a lognormal distribution that passes through both points; with only the P85 they come from an exponential fitted to it (mean = P85 ÷ 1.897, so P50 ≈ 0.37 × P85). For a request already raised, the remaining wait is drawn on condition that it has not come back yet — a request ten days old on a team with a P50 of five is expected to take longer still, not to start from scratch. Once a request is past P85 it is treated as broken and the forecast assumes a fresh wait from today.",
+    "mm.p2": "The monitor is the operational side of the same numbers: the clock starts on the “Raised on” date, P50 is when to chase, P85 is when the dependency is broken. Answered requests feed a calibration table, so the P50 and P85 you plan with drift towards what each team actually does.",
 
     "ui.toggle": "Show or hide this section",
     "ui.collapseAll": "Collapse all", "ui.expandAll": "Expand all",
-    "foot": "Runs entirely in your browser. Nothing is uploaded anywhere.",
+    "foot": "Runs entirely in your browser. Your setup is kept in this browser's local storage — nothing is uploaded anywhere.",
     "msg.import": "Imported <strong>{n}</strong> {w}{extra} from {name}.",
     "msg.import.extra": " and {n} {w} of history",
+    "msg.import.extra.flow": " and {n} {w} of throughput",
     "msg.import.bad": "Could not read that file: {err}",
     "msg.read.bad": "The file could not be read.",
     "msg.restored": "Setup restored.",
@@ -652,7 +925,9 @@ var STR = {
     "f.request": ["request","requests"],
     "f.run": ["run","runs"],
     "f.blocked": ["blocked by a dependency","blocked by a dependency"],
-    "f.must": ["must go out today","must go out today"]
+    "f.must": ["must go out today","must go out today"],
+    "f.day": ["day","days"],
+    "f.dep": ["dependency","dependencies"]
   },
 
   pl: {
@@ -661,6 +936,19 @@ var STR = {
     "hdr.eyebrow": "Prognozowanie przepływu",
     "hdr.title": "Prognoza zależności międzyzespołowych",
     "hdr.sub": "Podaj, co zespół faktycznie ukończył w kolejnych sprintach, oraz backlog z oznaczonymi zespołami, od których zależycie. Narzędzie symuluje kilka najbliższych sprintów na podstawie zmierzonego odsetka późnych wykryć i 85. percentyla czasu odpowiedzi każdego zespołu, a następnie pokazuje, gdzie praca prawdopodobnie wyląduje — i ile przepustowości zostawić na zależności, których nikt jeszcze nie zauważył.",
+
+    "hdr.sub.flow": "Bez sprintów? Podaj, ile elementów zespół kończy dziennie, oraz backlog z oznaczonymi zespołami i kompetencjami, od których zależycie. Narzędzie prognozuje, kiedy każdy element prawdopodobnie zostanie pobrany, podaje datę, do której trzeba zgłosić każdą zależność, by odpowiedź wróciła przed rozpoczęciem pracy, i mierzy czas każdego już zgłoszonego żądania — ile upłynęło, ile zostało do P50 i P85 oraz które zależności są zerwane.",
+    "mode.sprint": "Sprinty", "mode.flow": "Przepływ", "mode.aria": "Podejście do planowania",
+
+    "f1.title": "Historia przepływu",
+    "f1.hint": "Elementy ukończone dziennie — bez sprintów",
+    "f1.tp": "Dzienna przepustowość", "f1.tp.em": "elementy ukończone każdego dnia, od najstarszego — razem z zerami",
+    "f1.wip": "Limit WIP", "f1.wip.em": "elementy jednocześnie w toku",
+    "f1.inprog": "Teraz w toku", "f1.inprog.em": "już rozpoczęte, przed backlogiem",
+    "f1.start": "Prognoza od",
+    "f1.conf": "Docelowa pewność",
+    "f1.cap.title": "Przepustowość", "f1.cap.day": "Elementy na dzień", "f1.cap.week": "Elementy na tydzień",
+    "f1.note": "Każdy symulowany dzień odtwarza jeden prawdziwy dzień wylosowany z tej historii, więc zarówno wolne dni, jak i zrywy pozostają możliwe. Elementy backlogu są pobierane w kolejności priorytetów, gdy tylko zwolni się miejsce w limicie WIP: wolne miejsca są zajmowane dziś, a potem jeden nowy element za każdy ukończony. W tym trybie punkty są pomijane — prognoza przepływu liczy elementy. Dni liczone są zgodnie z ustawieniem w następnej sekcji: przy dniach roboczych podaj tylko dni robocze, przy kalendarzowych wpisz weekendy jako zera.",
 
     "s1.title": "Historia dostarczania",
     "s1.hint": "Jeden sprint w wierszu — rozmiar każdego ukończonego elementu",
@@ -687,19 +975,28 @@ var STR = {
     "s1.stat.checked": "Backlog sprawdzony pod kątem zależności",
     "s1.note": "Każdy symulowany sprint odtwarza prawdziwy sprint wylosowany z tej historii — domyślnie zarówno liczba elementów, <em>jak i</em> suma punktów działają jako limit, więc sprint z sześcioma małymi elementami i sprint z trzema dużymi pozostają osobnymi możliwościami. Jeśli zespół ogranicza tylko jedno z nich, zaznacz to powyżej.",
 
-    "s2.title": "Zespoły, od których zależycie",
-    "s2.hint": "85. percentyl, nie średnia — opóźnienie, na którym można planować",
-    "s2.th.team": "Zespół", "s2.th.p85": "Czas odpowiedzi · P85 (dni)",
+    "s2.title": "Zespoły i kompetencje, od których zależycie",
+    "s2.hint": "P50 to typowa odpowiedź, P85 — ta, na którą planujecie",
+    "s2.th.team": "Zespół lub kompetencja", "s2.th.type": "Rodzaj",
+    "s2.th.p50": "P50 (dni)", "s2.th.p85": "P85 (dni)",
     "s2.th.absorb": "Mieści się w sprintach", "s2.th.load": "Backlog czekający na nich",
-    "s2.add": "Dodaj zespół",
-    "s2.empty": "Brak zespołów. Dodaj te, na które czekacie.",
+    "s2.add": "Dodaj zespół", "s2.addcomp": "Dodaj kompetencję",
+    "s2.type.team": "Zespół", "s2.type.comp": "Kompetencja",
+    "s2.daycount": "Czasy odpowiedzi liczone w", "s2.daycount.em": "dotyczy wszystkich dat poniżej",
+    "s2.dc.work": "Dniach roboczych (pon.–pt.)", "s2.dc.cal": "Dniach kalendarzowych",
+    "s2.p50bad": "P50 musi być mniejsze niż P85 — pominięte, używane jest samo P85",
+    "s2.p50auto": "Zostaw puste, aby wyliczyć z P85",
+    "s2.load.mon": "{a} zgłoszone · {b} zerwane",
+    "s2.empty": "Brak zespołów. Dodaj zespoły i kompetencje, na które czekacie.",
     "s2.within": "mieści się w 1 sprincie",
-    "s2.note": "85. percentyl to liczba, na którą się umawiacie: 85% zgłoszeń do tego zespołu wraca w tym czasie. Symulacja losuje każde opóźnienie z rozkładu dopasowanego do tej wartości, więc większość oczekiwań jest krótsza, a nieliczne znacznie dłuższe. Zespołu, którego P85 przekracza długość sprintu, nie da się zmieścić w jednym sprincie — takie elementy są oznaczone na tablicy.",
+    "s2.note": "<strong>Kompetencja</strong> to umiejętność, którą trzeba pożyczyć, a nie zespół, któremu przekazuje się pracę — DBA, przegląd prawny, specjalista od dostępności. Obie planuje się tak samo. 85. percentyl to liczba, na którą się umawiacie: 85% zgłoszeń wraca w tym czasie. 50. percentyl to typowa odpowiedź i moment, od którego zgłoszenie trzeba zacząć monitować. Podaj obie wartości, a oczekiwania będą losowane z krzywej przechodzącej przez oba punkty; podaj tylko P85, a P50 zostanie z niego wyliczone. P85 dłuższego niż sprint nie da się zmieścić w jednym sprincie — takie elementy są oznaczone na tablicy.",
 
     "s3.title": "Backlog",
     "s3.hint": "Góra listy to najwyższy priorytet",
     "s3.th.key": "Klucz Jira", "s3.th.summary": "Opis", "s3.th.points": "Punkty",
-    "s3.th.team": "Zależy od zespołu", "s3.th.state": "Stan zależności",
+    "s3.th.team": "Zależy od", "s3.th.state": "Stan zależności",
+    "s3.th.raised": "Zgłoszono", "s3.th.answered": "Odpowiedziano",
+    "s3.grp.team": "Zespoły", "s3.grp.comp": "Kompetencje",
     "s3.ph.key": "ABC-123", "s3.ph.summary": "Krótki opis", "s3.ph.team": "Bezpieczeństwo",
     "s3.state.unassessed": "Jeszcze niesprawdzone", "s3.state.clear": "Sprawdzone — brak zależności",
     "s3.state.waiting": "Czekamy na nich", "s3.state.ready": "Już rozwiązana",
@@ -708,7 +1005,7 @@ var STR = {
     "s3.add": "Dodaj element", "s3.demo": "Wczytaj przykładowy backlog", "s3.clear": "Wyczyść wszystko",
     "s3.tmpl": "Pobierz szablon .xlsx", "s3.savejson": "Eksportuj ustawienia (.json)", "s3.loadjson": "Importuj ustawienia (.json)",
     "s3.drop": "Zaimportuj arkusz", "s3.dropor": "Upuść tu plik .xlsx / .xls / .csv albo", "s3.choose": "wybierz plik",
-    "s3.cols": "Kolumny backlogu: <span class=\"mono\">key</span>, <span class=\"mono\">summary</span>, <span class=\"mono\">points</span> (albo story points / estimate), <span class=\"mono\">depends on team</span> (albo team / dependency), <span class=\"mono\">labels</span>, <span class=\"mono\">state</span>. Drugi arkusz o nazwie <span class=\"mono\">Throughput</span> zastępuje historię dostarczania.",
+    "s3.cols": "Kolumny backlogu: <span class=\"mono\">key</span>, <span class=\"mono\">summary</span>, <span class=\"mono\">points</span> (albo story points / estimate), <span class=\"mono\">depends on team</span> (albo team / dependency), <span class=\"mono\">labels</span>, <span class=\"mono\">state</span>, <span class=\"mono\">raised on</span>, <span class=\"mono\">answered on</span>. Kolumna <span class=\"mono\">competence</span> wskazuje umiejętność zamiast zespołu. Drugi arkusz o nazwie <span class=\"mono\">Throughput</span> zastępuje historię dostarczania — wiersze sprintów w trybie sprintów, jedna liczba na dzień w trybie przepływu.",
     "s3.details": "Jak czytane są zespoły i etykiety",
     "s3.details.body": "Kolumna zespołu przyjmuje nazwę — <span class=\"mono\">Bezpieczeństwo</span>, <span class=\"mono\">UX</span>, dowolną. Nowe nazwy trafiają do tabeli zespołów z zastępczym P85, które można poprawić. Kolumna <span class=\"mono\">labels</span> zawierająca <span class=\"mono\">dep</span> lub <span class=\"mono\">blocked</span> oznacza element jako oczekujący; zawierająca <span class=\"mono\">ready</span> lub <span class=\"mono\">resolved</span> — jako zależność już rozwiązaną. Jawna kolumna <span class=\"mono\">state</span> ma pierwszeństwo. Element oczekujący bez nazwy zespołu trafia do <span class=\"mono\">Unassigned</span>.",
 
@@ -773,18 +1070,102 @@ var STR = {
     "s6.empty": "Dodaj zespoły i elementy backlogu, aby zobaczyć, gdzie gromadzi się oczekiwanie.",
     "s6.note": "Punkty backlogu czekające na każdy zespół oraz punkty, które symulacja spodziewa się wykryć późno. Ta druga liczba nigdy nie pojawia się na żadnej tablicy.",
     "s6.row": "{known} znane · {surprise} oczekiwane · P85 {p85} dni",
+    "s6.row.flow": "{known} znane · {surprise} oczekiwanych elem. · P85 {p85} dni",
+    "s6.note.flow": "Elementy backlogu czekające na każdy zespół lub kompetencję oraz elementy, które prawdopodobnie okażą się zależne, gdy ktoś je sprawdzi. Ta druga liczba nigdy nie pojawia się na żadnej tablicy.",
     "s6.lg.known": "oznaczone w backlogu", "s6.lg.late": "spodziewane późne wykrycie",
 
     "s7.title": "Metoda",
     "s7.p1": "Każdy przebieg idzie sprint po sprincie. Każdy symulowany sprint odtwarza jeden prawdziwy sprint wylosowany z historii dostarczania: jego suma punktów i liczba elementów są wydawane, gdy zespół schodzi w dół backlogu w kolejności priorytetów. Losowanie całych sprintów zamiast średniej zachowuje zależność między rozmiarem a liczbą — sprint z sześcioma dwójkami i sprint z dwiema ósemkami to inne kształty przepustowości i oba pozostają możliwe.",
-    "s7.p2": "Przy pierwszym podjęciu elementu model losuje jego zależność. Element oznaczony zespołem czeka na ten zespół. Element nieoznaczony okazuje się zależny z prawdopodobieństwem równym odsetkowi późnych wykryć, a zespół losowany jest proporcjonalnie do tego, jak często występuje już w oznaczonym backlogu. Samo oczekiwanie losowane jest z rozkładu wykładniczego dopasowanego tak, by jego 85. percentyl odpowiadał wprowadzonej wartości — średnia = P85 ÷ 1,897 — co daje większość oczekiwań poniżej P85 i długi ogon powyżej. Zakładamy, że oczekiwanie zaczyna się w losowym momencie sprintu, więc oczekiwanie krótsze niż sprint czasem jeszcze się w nim mieści, a czasem przelewa poza jego koniec — zespół z P85 równym sześć dni kosztuje znacznie mniej niż taki z osiemnastoma. To, co się przeleje, zwalnia przepustowość dla kolejnego elementu backlogu.",
+    "s7.p2": "Przy pierwszym podjęciu elementu model losuje jego zależność. Element oznaczony zespołem czeka na ten zespół. Element nieoznaczony okazuje się zależny z prawdopodobieństwem równym odsetkowi późnych wykryć, a zespół losowany jest proporcjonalnie do tego, jak często występuje już w oznaczonym backlogu. Samo oczekiwanie losowane jest z krzywej czasu odpowiedzi danego zespołu (patrz niżej), co daje większość oczekiwań poniżej P85 i długi ogon powyżej. Zgłoszeniu, które już wysłano, zostaje tylko pozostała część oczekiwania, liczona od dziś. Zakładamy, że oczekiwanie zaczyna się w losowym momencie sprintu, więc oczekiwanie krótsze niż sprint czasem jeszcze się w nim mieści, a czasem przelewa poza jego koniec — zespół z P85 równym sześć dni kosztuje znacznie mniej niż taki z osiemnastoma. To, co się przeleje, zwalnia przepustowość dla kolejnego elementu backlogu.",
     "s7.p3": "Liczba u dołu każdej kolumny to <span class=\"mono\">punkty nieoznaczone × odsetek wykryć × (oczekiwane oczekiwanie ÷ długość sprintu)</span>, gdzie oczekiwane oczekiwanie to średnia ważona po zespołach. To wskaźnik diagnostyczny pokazujący, jak duża część kolumny opiera się na niezauważonych zależnościach — symulacja już to uwzględniła, więc nie odejmuj tego od przepustowości po raz drugi.",
+
+    "s5.held.raised": "zgłoszone {date}",
+    "s5.hand.raised": "zgłoszone {date}, start w {b} · zostało {d} dni",
+
+    "fl4.title": "Prognoza przepływu",
+    "fl4.hint": "{runs} {w} · odtwarzanie {n} zapisanych dni",
+    "fl4.empty": "Dodaj elementy backlogu, aby zobaczyć prognozę przepływu.",
+    "fl4.th.key": "Element", "fl4.th.dep": "Zależy od",
+    "fl4.th.pull50": "Pobrany · P50", "fl4.th.pullE": "Pobrany · najwcześniej przy {p}",
+    "fl4.th.done50": "Gotowy · P50", "fl4.th.doneC": "Gotowy · {p}",
+    "fl4.th.status": "Zależność",
+    "fl4.stat.done.k": "cały backlog gotowy · P50",
+    "fl4.stat.doneC.k": "cały backlog gotowy · {p} pewności",
+    "fl4.stat.deps": "{n} {w}", "fl4.stat.deps.k": "czeka na inne zespoły · {m} jeszcze niezgłoszonych",
+    "fl4.stat.broken.k": "zerwane — po P85, wciąż otwarte",
+    "fl4.stat.unchecked.k": "niesprawdzonych pod kątem zależności",
+    "fl4.note": "„Pobrany · najwcześniej” to wczesny koniec prognozy: przy zadanej pewności zespół dojdzie do elementu nie wcześniej niż tego dnia, więc to termin, do którego odpowiedź na zależność musi wrócić. Daty „Gotowy” pochodzą z tej samej symulacji. Zablokowany element nie zatrzymuje modelu przepływu — pojawia się jako ryzyko w prawej kolumnie, co jest sygnałem, by zgłosić wcześniej albo zmienić kolejność.",
+
+    "st.raisenow": "zgłoś teraz", "st.raiselate": "zgłoś teraz · {d} dni po terminie", "st.raiseby": "zgłoś do {date}",
+    "st.raised.ok": "zgłoszone {date} · na czas", "st.raised.risk": "zgłoszone {date} · zagrożone",
+    "st.raised.block": "zgłoszone {date} · zablokuje",
+    "st.ready": "odpowiedziano", "st.checkby": "sprawdź do {date}",
+    "btn.raised": "Oznacz jako zgłoszone dziś", "btn.answered": "Oznacz odpowiedź",
+
+    "fl5.title": "Zgłaszaj zależności z wyprzedzeniem",
+    "fl5.hint": "Dziś {date} · {p} pewności",
+    "fl5.note": "Termin zgłoszenia to najwcześniejsza prawdopodobna data pobrania elementu minus czas odpowiedzi zespołu przy zadanej pewności — przy 85% jest to dokładnie jego P85. Zgłoś w tym dniu, a odpowiedź wróci przed rozpoczęciem pracy co najmniej w takim odsetku przypadków. „Sprawdź ukryte zależności” podaje datę, do której trzeba przejrzeć niesprawdzony element, tak by zdążyć zgłosić to, co się znajdzie.",
+    "fl5.stat.now.k": "trzeba zgłosić teraz",
+    "fl5.stat.soon.k": "zgłosić w ciągu tygodnia",
+    "fl5.stat.later.k": "zgłosić później",
+    "fl5.stat.raised.k": "zgłoszone, czekają na odpowiedź",
+    "fl5.stat.check.k": "do sprawdzenia pod kątem ukrytych zależności",
+    "fl5.lane.now": "Zgłoś teraz", "fl5.lane.soon": "Zgłoś w tym tygodniu",
+    "fl5.lane.later": "Zgłoś później", "fl5.lane.check": "Sprawdź ukryte zależności",
+    "fl5.none": "Nic tutaj.",
+    "fl5.card": "zgłoś do {date} · potrzebne {need} · {d} dni odpowiedzi przy {p}",
+    "fl5.card.late": "{d} dni po terminie zgłoszenia — nawet zgłoszone dziś, odpowiedź przyjdzie po pobraniu pracy ({need})",
+    "fl5.card.check": "sprawdź do {date} · pobranie od {need}",
+    "fl5.tl.title": "Oś czasu zależności",
+    "fl5.tl.note": "Jeden wiersz na zależność. Przerywany obrys: okno odpowiedzi, jeśli zgłoszenie wyjdzie w terminie (albo dziś, jeśli termin minął). Wypełnienie: zgłoszenia już wysłane — jasne do P50, żółte od P50 do P85, czarne po terminie. Czarny znacznik to najwcześniejsza prawdopodobna data pobrania; przerywana linia to dziś.",
+    "fl5.tl.none": "Brak zależności w backlogu.",
+    "fl5.tl.today": "dziś",
+
+    "mon.title": "Monitor zależności",
+    "mon.hint": "Zegar każdego już wysłanego zgłoszenia",
+    "mon.filter": "Pokaż",
+    "mon.all": "Wszystkie zespoły i kompetencje",
+    "mon.stat.active.k": "zgłoszone, czekają na odpowiedź",
+    "mon.stat.ok.k": "zgodnie z planem — przed P50",
+    "mon.stat.p50.k": "po P50 — przypomnij się",
+    "mon.stat.broken.k": "zerwane — po P85",
+    "mon.stat.done.k": "z odpowiedzią · mediana {d} dni",
+    "mon.stat.done.k0": "z odpowiedzią",
+    "mon.empty": "Brak wysłanych zgłoszeń. Ustaw datę „Zgłoszono” w backlogu — albo kliknij „Oznacz jako zgłoszone dziś” na karcie — aby uruchomić zegar.",
+    "mon.raised": "Zgłoszono {date} · upłynęło <strong>{e}</strong> {w}",
+    "mon.p50.in": "P50 {date} · za {d} {w}",
+    "mon.p50.today": "P50 {date} · dziś",
+    "mon.p50.past": "P50 {date} · minęło {d} {w} temu",
+    "mon.p85.in": "P85 {date} · <strong>zostało {d} {w}</strong>",
+    "mon.p85.today": "P85 {date} · <strong>termin dziś</strong>",
+    "mon.p85.past": "P85 {date} · <strong>po terminie o {d} {w}</strong>",
+    "mon.pct": "{p} zgłoszeń tutaj dostaje odpowiedź szybciej",
+    "mon.need": "potrzebne do {date}",
+    "mon.need.risk": "potrzebne do {date} · <strong>P85 wypada później</strong>",
+    "mon.st.ontrack": "zgodnie z planem", "mon.st.late50": "po P50", "mon.st.broken": "zerwana", "mon.st.done": "z odpowiedzią",
+    "mon.lg.ontrack": "upłynęło, przed P50", "mon.lg.late50": "upłynęło, po P50", "mon.lg.broken": "upłynęło, po P85",
+    "mon.lg.marks": "P50 / P85", "mon.lg.need": "potrzebne do",
+    "mon.done.title": "Zgłoszenia z odpowiedzią",
+    "mon.done.th.item": "Element", "mon.done.th.team": "Zależy od", "mon.done.th.raised": "Zgłoszono",
+    "mon.done.th.answered": "Odpowiedziano", "mon.done.th.took": "Trwało", "mon.done.th.vs": "Względem prognozy",
+    "mon.v.p50": "w P50", "mon.v.p85": "w P85", "mon.v.broken": "po P85 — zerwana",
+    "mon.cal.title": "Kalibracja na podstawie odpowiedzi",
+    "mon.cal.note": "Co mówią zgłoszenia z odpowiedzią o każdym zespole, obok wartości, które wprowadziłeś. Gdy zespół ma pięć lub więcej odpowiedzi, możesz przyjąć zaobserwowane wartości.",
+    "mon.cal.row": "{n} odpowiedzi · zaobserwowane P50 {o50} dni / P85 {o85} dni · wprowadzone P50 {e50} dni / P85 {e85} dni",
+    "mon.cal.apply": "Użyj zaobserwowanych",
+    "mon.note": "Czas liczony jest od daty „Zgłoszono” do dziś albo do odpowiedzi. P50 i P85 to czasy odpowiedzi wprowadzone dla zespołu: połowa zgłoszeń wraca do P50, 85% do P85. Po P50 warto się przypomnieć. Po P85 zależność jest <strong>zerwana</strong>: jest już wolniejsza niż 85% zgłoszeń i nic w prognozie nie powinno zakładać, że przyjdzie według zwykłej krzywej.",
+
+    "fm.p1": "Tryb przepływu nie ma timeboxu. Każdy przebieg idzie dzień po dniu; każdy symulowany dzień odtwarza jeden prawdziwy dzień z historii przepustowości. Pierwsze wolne miejsca w limicie WIP są zajmowane dziś, a potem każdy ukończony element wpuszcza kolejny element backlogu, w kolejności priorytetów. Dzień, w którym następuje k-te ukończenie, w tysiącach przebiegów daje rozkład momentu pobrania i ukończenia każdego elementu — P50 i daty przy zadanej pewności są odczytywane wprost z niego.",
+    "fm.p2": "Zgłaszanie z wyprzedzeniem liczy się od tego wstecz. Dla każdej znanej, niezgłoszonej zależności termin zgłoszenia = najwcześniejsza prawdopodobna data pobrania − czas odpowiedzi przy zadanej pewności. Dla niesprawdzonego elementu termin sprawdzenia = najwcześniejsza prawdopodobna data pobrania − średni czas odpowiedzi zespołów, od których zależycie, tak aby zależność znalezioną przy sprawdzaniu dało się jeszcze zgłosić na czas. Dla zgłoszenia już wysłanego pozostały czas oczekiwania porównywany jest z datą pobrania: odpowiedź na P50 później niż pobranie na P50 oznacza blokadę; odpowiedź przy zadanej pewności później niż najwcześniejsze pobranie oznacza ryzyko.",
+    "mm.p1": "Czasy odpowiedzi. Każdy zespół lub kompetencja ma P85 i opcjonalnie P50. Przy obu wartościach oczekiwania losowane są z rozkładu logarytmicznie normalnego przechodzącego przez oba punkty; przy samym P85 — z rozkładu wykładniczego dopasowanego do niego (średnia = P85 ÷ 1,897, czyli P50 ≈ 0,37 × P85). Dla zgłoszenia już wysłanego pozostały czas losowany jest pod warunkiem, że odpowiedź jeszcze nie przyszła — zgłoszenie sprzed dziesięciu dni do zespołu z P50 równym pięć powinno potrwać jeszcze dłużej, a nie zaczynać od zera. Zgłoszenie po P85 jest traktowane jako zerwane, a prognoza zakłada nowe oczekiwanie liczone od dziś.",
+    "mm.p2": "Monitor to operacyjna strona tych samych liczb: zegar rusza w dniu „Zgłoszono”, P50 to moment, by się przypomnieć, P85 — moment, w którym zależność jest zerwana. Zgłoszenia z odpowiedzią zasilają tabelę kalibracji, dzięki czemu P50 i P85, na których planujecie, zbliżają się do tego, jak zespoły faktycznie działają.",
 
     "ui.toggle": "Pokaż lub ukryj tę sekcję",
     "ui.collapseAll": "Zwiń wszystko", "ui.expandAll": "Rozwiń wszystko",
-    "foot": "Działa w całości w przeglądarce. Nic nie jest nigdzie wysyłane.",
+    "foot": "Działa w całości w przeglądarce. Ustawienia są przechowywane w pamięci lokalnej tej przeglądarki — nic nie jest nigdzie wysyłane.",
     "msg.import": "Zaimportowano <strong>{n}</strong> {w}{extra} z {name}.",
     "msg.import.extra": " oraz {n} {w} historii",
+    "msg.import.extra.flow": " oraz {n} {w} przepustowości",
     "msg.import.bad": "Nie udało się odczytać pliku: {err}",
     "msg.read.bad": "Nie udało się odczytać pliku.",
     "msg.restored": "Ustawienia przywrócone.",
@@ -804,7 +1185,9 @@ var STR = {
     "f.request": ["zgłoszenie","zgłoszenia","zgłoszeń"],
     "f.run": ["przebieg","przebiegi","przebiegów"],
     "f.blocked": ["zablokowany zależnością","zablokowane zależnością","zablokowanych zależnością"],
-    "f.must": ["musi wyjść dziś","muszą wyjść dziś","musi wyjść dziś"]
+    "f.must": ["musi wyjść dziś","muszą wyjść dziś","musi wyjść dziś"],
+    "f.day": ["dzień","dni","dni"],
+    "f.dep": ["zależność","zależności","zależności"]
   }
 };
 
@@ -847,7 +1230,12 @@ function applyLang(){
   document.documentElement.lang = STR[LANG].htmlLang;
   var nodes = document.querySelectorAll("[data-i18n]");
   for (var i = 0; i < nodes.length; i++){
-    nodes[i].innerHTML = t(nodes[i].getAttribute("data-i18n"));
+    var useFlow = MODE === "flow" && nodes[i].hasAttribute("data-i18n-flow");
+    nodes[i].innerHTML = t(nodes[i].getAttribute(useFlow ? "data-i18n-flow" : "data-i18n"));
+  }
+  var arias = document.querySelectorAll("[data-i18n-aria]");
+  for (var a = 0; a < arias.length; a++){
+    arias[a].setAttribute("aria-label", t(arias[a].getAttribute("data-i18n-aria")));
   }
   var phs = document.querySelectorAll("[data-i18n-ph]");
   for (var j = 0; j < phs.length; j++){
@@ -870,10 +1258,17 @@ function setLang(code){
 }
 
 var P85_FACTOR = 1.8971;   /* -ln(0.15) : converts an exponential mean to its 85th percentile */
+var Z85 = 1.0364334;       /* standard normal quantile at 0.85 */
 
+var MODE = (function(){
+  var q = /[?&]mode=(flow|sprint)/.exec(location.search);
+  return q ? q[1] : "sprint";
+})();
 var teams = [];
 var items = [];
 var lastForecast = null;
+var lastFlow = null;
+var NEED = {};             /* item index -> Date the work is expected to need its dependency */
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
@@ -890,12 +1285,82 @@ function percentile(arr, p){
   var lo = Math.floor(idx), hi = Math.ceil(idx);
   return lo === hi ? s[lo] : s[lo] + (s[hi] - s[lo]) * (idx - lo);
 }
-function sampleWait(mean){
-  if (mean <= 0) return 0;
-  var u = Math.random();
-  if (u > 0.999999) u = 0.999999;
-  return -mean * Math.log(1 - u);
+function rnd(){ var u = Math.random(); return u > 0.999999 ? 0.999999 : u; }
+
+/* standard normal CDF (Abramowitz & Stegun 7.1.26) and its inverse (Acklam) */
+function normCdf(x){
+  var z = Math.abs(x) / Math.SQRT2;
+  var k = 1 / (1 + 0.3275911 * z);
+  var y = 1 - (((((1.061405429 * k - 1.453152027) * k) + 1.421413741) * k - 0.284496736) * k + 0.254829592) * k * Math.exp(-z * z);
+  return x >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y);
 }
+function normInv(p){
+  if (p <= 0) return -Infinity;
+  if (p >= 1) return Infinity;
+  var a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+  var b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+  var c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+  var d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+  var lo = 0.02425, q, r;
+  if (p < lo){
+    q = Math.sqrt(-2 * Math.log(p));
+    return (((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) / ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1);
+  }
+  if (p > 1 - lo){
+    q = Math.sqrt(-2 * Math.log(1 - p));
+    return -(((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) / ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1);
+  }
+  q = p - 0.5; r = q * q;
+  return (((((a[0]*r + a[1])*r + a[2])*r + a[3])*r + a[4])*r + a[5]) * q /
+         (((((b[0]*r + b[1])*r + b[2])*r + b[3])*r + b[4])*r + 1);
+}
+
+/* ---------- response-time distributions ----------
+   P85 only            -> exponential fitted to the P85 (the original model)
+   P50 and P85 given   -> lognormal passing through both points            */
+
+function p50Valid(tm){ var a = +tm.p50 || 0, b = +tm.p85 || 0; return a > 0 && a < b; }
+function teamDist(tm){
+  var p85 = Math.max(0, +tm.p85 || 0);
+  if (p85 <= 0) return { kind: "none" };
+  if (p50Valid(tm)){
+    var p50 = +tm.p50;
+    return { kind: "logn", mu: Math.log(p50), sigma: Math.log(p85 / p50) / Z85 };
+  }
+  return { kind: "exp", mean: p85 / P85_FACTOR };
+}
+function distQuantile(d, p){
+  if (d.kind === "none") return 0;
+  if (d.kind === "exp") return -d.mean * Math.log(1 - p);
+  return Math.exp(d.mu + d.sigma * normInv(p));
+}
+function distCdf(d, x){
+  if (d.kind === "none") return 1;
+  if (x <= 0) return 0;
+  if (d.kind === "exp") return 1 - Math.exp(-x / d.mean);
+  return normCdf((Math.log(x) - d.mu) / d.sigma);
+}
+function distMean(d){
+  if (d.kind === "none") return 0;
+  if (d.kind === "exp") return d.mean;
+  return Math.exp(d.mu + d.sigma * d.sigma / 2);
+}
+function teamQ(tm, p){ return distQuantile(teamDist(tm), p); }
+
+/* the wait still ahead of a request that was raised `elapsed` days ago and has not come back.
+   conditional on survival; once it is past ~P99 we stop trusting the curve and assume a fresh
+   exponential wait from today. */
+function remainingQuantile(tm, elapsed, p){
+  var d = teamDist(tm);
+  if (d.kind === "none") return 0;
+  if (!(elapsed > 0)) return distQuantile(d, p);
+  var f = distCdf(d, elapsed);
+  if (f > 0.99) return (+tm.p85 || 0) / P85_FACTOR * (-Math.log(1 - p));
+  return Math.max(0, distQuantile(d, f + p * (1 - f)) - elapsed);
+}
+
+/* response times may be calendar days while sprints are always working days */
+function toWorkDays(d){ return dayMode() === "cal" ? d * 5 / 7 : d; }
 
 /* ---------- delivery history ---------- */
 
@@ -937,17 +1402,23 @@ function readParams(){
 }
 
 /* teams carry a P85 response time; the simulation needs the matching exponential mean */
-function teamMean(t){ return Math.max(0, (+t.p85 || 0)) / P85_FACTOR; }
+function teamMean(tm){ return distMean(teamDist(tm)); }
+function isComp(name){ var i = teamIndex(name); return i >= 0 && teams[i].type === "competence"; }
+function depTag(name, cls){
+  return '<span class="tag ' + cls + (isComp(name) ? " comp" : "") + '"' +
+         (isComp(name) ? ' title="' + esc(t("s2.type.comp")) + '"' : "") + '>' + esc(name) + '</span>';
+}
 
 function teamIndex(name){
   var n = String(name || "").trim().toLowerCase();
   for (var i = 0; i < teams.length; i++){ if (teams[i].name.toLowerCase() === n) return i; }
   return -1;
 }
-function ensureTeam(name, p85){
+function ensureTeam(name, p85, type){
   var i = teamIndex(name);
   if (i >= 0) return i;
-  teams.push({ name: String(name).trim() || "Unassigned", p85: p85 == null ? 10 : p85 });
+  teams.push({ name: String(name).trim() || "Unassigned", type: type === "competence" ? "competence" : "team",
+               p50: "", p85: p85 == null ? 10 : p85 });
   return teams.length - 1;
 }
 
@@ -1008,15 +1479,20 @@ function oneRun(p, weights, maxS){
           ti = pickTeam(weights);              /* the dependency nobody had labelled */
         }
         if (ti >= 0){
-          var wait = sampleWait(teamMean(teams[ti]));
-          var q = wait / p.sprintLen;
+          /* a request already raised has part of its wait behind it, and its clock
+             started before sprint 1 rather than when the item was picked up */
+          var raised = items[i].state === "waiting" && !!items[i].notified;
+          var wait = raised ? remainingQuantile(teams[ti], p.elapsed[i], rnd())
+                            : distQuantile(p.dists[ti], rnd());
+          var q = toWorkDays(wait) / p.sprintLen;
           var push = Math.floor(q);
           /* the wait starts at a random point in the sprint, so a sub-sprint wait
              sometimes still lands inside it and sometimes tips over the edge */
           if (Math.random() < (q - push)) push += 1;
           blamed[i] = ti;
-          if (push > 0){
-            readyFrom[i] = s + push;
+          var avail = (raised ? 0 : s) + push;
+          if (avail > s){
+            readyFrom[i] = avail;
             continue;                        /* capacity freed for the next item */
           }
         }
@@ -1035,6 +1511,8 @@ function runSim(p){
   if (!n) return null;
   var weights = surpriseWeights();
   var maxS = p.horizon + 5;
+  p.dists = teams.map(teamDist);
+  p.elapsed = items.map(itemElapsed);
   var counts = items.map(function(){ return new Array(maxS).fill(0); });
   var surprises = teams.map(function(){ return 0; });
   var runs = [];
@@ -1116,8 +1594,27 @@ function todayMidnight(){
 
 /* the wait a team clears within, at the chosen confidence.
    at 85% this returns exactly the P85 that was entered. */
-function waitAtConfidence(t, conf){
-  return teamMean(t) * (-Math.log(1 - conf));
+function waitAtConfidence(tm, conf){
+  return teamQ(tm, conf);
+}
+
+/* ---------- day counting for response times ---------- */
+
+function dayMode(){ var el = $("p-daycount"); return el && el.value === "cal" ? "cal" : "work"; }
+function addDays(date, n){
+  if (dayMode() === "work") return workingAdd(date, n);
+  var d = new Date(date.getTime()); d.setDate(d.getDate() + Math.round(n)); return d;
+}
+function daysBetween(a, b){
+  if (dayMode() === "work") return workingBetween(a, b);
+  return Math.round((b.getTime() - a.getTime()) / 864e5);
+}
+function itemElapsed(it){
+  if (!it.notified) return 0;
+  var n = parseISO(it.notified);
+  if (!n) return 0;
+  var end = (it.state === "ready" && parseISO(it.resolved)) || todayMidnight();
+  return Math.max(0, daysBetween(n, end));
 }
 
 function readPlanInputs(){
@@ -1157,8 +1654,11 @@ function buildPlan(){
   items.forEach(function(it, i){
     if (it.state !== "waiting") return;
     var ti = teamIndex(it.team);
-    wait[i] = ti >= 0 ? waitAtConfidence(teams[ti], pl.conf) : 0;
-    earliest[i] = 1 + Math.ceil(wait[i] / p.sprintLen);
+    if (ti < 0) return;
+    /* already raised: only what is left of the wait, at the same confidence */
+    wait[i] = it.notified ? remainingQuantile(teams[ti], itemElapsed(it), pl.conf)
+                          : waitAtConfidence(teams[ti], pl.conf);
+    earliest[i] = 1 + Math.ceil(toWorkDays(wait[i]) / p.sprintLen);
   });
 
   /* phase 2 — fill sprints in priority order, honouring both capacity and availability */
@@ -1199,11 +1699,15 @@ function buildPlan(){
 
   items.forEach(function(it, idx){
     var ws = work[idx];
-    var entry = { i: idx, team: "", state: it.state, wait: wait[idx], raiseBy: null, sprint: ws, urgent: false };
+    var entry = { i: idx, team: "", state: it.state, wait: wait[idx], raiseBy: null, sprint: ws, urgent: false,
+                  start: sprintStart(Math.max(1, ws)), notified: it.notified || "",
+                  raised: it.state === "waiting" && !!it.notified };
     if (it.state === "waiting"){
       entry.team = it.team || "unassigned";
-      entry.raiseBy = workingAdd(sprintStart(ws), -Math.ceil(wait[idx]));
-      entry.urgent = entry.raiseBy <= now;
+      if (!entry.raised){
+        entry.raiseBy = addDays(sprintStart(ws), -Math.ceil(wait[idx]));
+        entry.urgent = entry.raiseBy <= now;
+      }
     }
     if (ws > K || ws === 0){
       entry.reason = (earliest[idx] > K) ? "dependency" : "capacity";
@@ -1211,11 +1715,15 @@ function buildPlan(){
       return;
     }
     if (entry.team){
-      var r = 1 + Math.floor(workingBetween(pl.start, entry.raiseBy) / p.sprintLen);
-      if (r < 1) r = 1;
-      if (r > ws) r = ws;
-      entry.raiseSprint = r;
-      cols[r - 1].raise.push(entry);
+      if (entry.raised){
+        entry.raiseSprint = 1;               /* already out: the wait runs from sprint 1 */
+      } else {
+        var r = 1 + Math.floor(workingBetween(pl.start, entry.raiseBy) / p.sprintLen);
+        if (r < 1) r = 1;
+        if (r > ws) r = ws;
+        entry.raiseSprint = r;
+        cols[r - 1].raise.push(entry);
+      }
     }
     cols[ws - 1].pull.push(entry);
   });
@@ -1232,21 +1740,36 @@ function renderTeams(){
   var tb = $("teambody");
   tb.innerHTML = "";
   if (!teams.length){
-    tb.innerHTML = '<tr><td colspan="5" class="empty">' + t("s2.empty") + '</td></tr>';
+    tb.innerHTML = '<tr><td colspan="7" class="empty">' + t("s2.empty") + '</td></tr>';
     return;
   }
+  var mon = monitorRows();
   teams.forEach(function(tm, i){
     var waiting = items.filter(function(it){ return it.state === "waiting" && teamIndex(it.team) === i; });
     var pts = waiting.reduce(function(a, b){ return a + (+b.points || 0); }, 0);
-    var sprints = Math.max(1, Math.ceil((+tm.p85 || 0) / p.sprintLen));
-    var over = (+tm.p85 || 0) > p.sprintLen;
+    var p85w = toWorkDays(+tm.p85 || 0);
+    var sprints = Math.max(1, Math.ceil(p85w / p.sprintLen));
+    var over = p85w > p.sprintLen;
+    var active = mon.filter(function(r){ return r.ti === i && r.status !== "done"; });
+    var broken = active.filter(function(r){ return r.status === "broken"; }).length;
+    var implied = r1((+tm.p85 || 0) * Math.LN2 / P85_FACTOR);
+    var badP50 = tm.p50 !== "" && tm.p50 != null && !p50Valid(tm);
+    var comp = tm.type === "competence";
     var tr = document.createElement("tr");
     tr.innerHTML =
       '<td><input type="text" data-tf="name" data-ti="' + i + '" value="' + esc(tm.name) + '" placeholder="' + esc(t("s3.ph.team")) + '"></td>' +
+      '<td><select data-tf="type" data-ti="' + i + '">' +
+        '<option value="team"' + (!comp ? " selected" : "") + '>' + esc(t("s2.type.team")) + '</option>' +
+        '<option value="competence"' + (comp ? " selected" : "") + '>' + esc(t("s2.type.comp")) + '</option>' +
+      '</select></td>' +
+      '<td><input type="number" data-tf="p50" data-ti="' + i + '" value="' + (tm.p50 === "" || tm.p50 == null ? "" : +tm.p50) +
+        '" min="0" step="0.5" placeholder="' + fmtN(implied) + '" title="' + esc(t("s2.p50auto")) + '">' +
+        (badP50 ? '<span class="warnline">' + t("s2.p50bad") + '</span>' : '') + '</td>' +
       '<td><input type="number" data-tf="p85" data-ti="' + i + '" value="' + (+tm.p85 || 0) + '" min="0" step="0.5"></td>' +
-      '<td>' + (over ? '<span class="tag block">' + t("sprints.n", { n: sprints, w: nw(sprints, "f.sprint") }) + '</span>'
+      '<td data-mode="sprint">' + (over ? '<span class="tag block">' + t("sprints.n", { n: sprints, w: nw(sprints, "f.sprint") }) + '</span>'
                      : '<span class="pts">' + t("s2.within") + '</span>') + '</td>' +
-      '<td><span class="pts">' + waiting.length + ' &middot; ' + fmtN(r1(pts)) + ' ' + t("pt") + '</span></td>' +
+      '<td><span class="pts">' + waiting.length + ' &middot; ' + fmtN(r1(pts)) + ' ' + t("pt") +
+        (active.length ? ' &middot; ' + t("s2.load.mon", { a: active.length, b: broken }) : '') + '</span></td>' +
       '<td><button class="del" data-teamdel="' + i + '" aria-label="&times;">&times;</button></td>';
     tb.appendChild(tr);
   });
@@ -1255,8 +1778,10 @@ function renderTeams(){
 $("teambody").addEventListener("input", function(e){
   var el = e.target, i = el.getAttribute("data-ti"), f = el.getAttribute("data-tf");
   if (i === null || !f) return;
-  teams[+i][f] = (f === "p85") ? (parseFloat(el.value) || 0) : el.value;
-  if (f === "name") renderTable();
+  if (f === "p85") teams[+i].p85 = parseFloat(el.value) || 0;
+  else if (f === "p50") teams[+i].p50 = el.value === "" ? "" : (parseFloat(el.value) || "");
+  else teams[+i][f] = el.value;
+  if (f === "name" || f === "type") renderTable();
 });
 $("teambody").addEventListener("change", function(){ renderTeams(); runForecast(); });
 $("teambody").addEventListener("click", function(e){
@@ -1264,19 +1789,23 @@ $("teambody").addEventListener("click", function(e){
   if (d === null) return;
   var name = teams[+d].name;
   teams.splice(+d, 1);
-  items.forEach(function(it){ if (it.team === name){ it.team = ""; it.state = "unassessed"; } });
+  items.forEach(function(it){
+    if (it.team === name){ it.team = ""; it.state = "unassessed"; it.notified = ""; it.resolved = ""; }
+  });
   renderTeams(); renderTable(); runForecast();
 });
-$("btn-addteam").addEventListener("click", function(){
-  teams.push({ name: "", p85: 10 });
+function addTeam(type){
+  teams.push({ name: "", type: type, p50: "", p85: 10 });
   renderTeams(); renderTable();
   var inputs = $("teambody").querySelectorAll('input[data-tf="name"]');
   if (inputs.length) inputs[inputs.length - 1].focus();
-});
+}
+$("btn-addteam").addEventListener("click", function(){ addTeam("team"); });
+$("btn-addcomp").addEventListener("click", function(){ addTeam("competence"); });
 
 /* ---------- backlog table ---------- */
 
-function blankItem(){ return { key:"", summary:"", points:3, team:"", state:"unassessed" }; }
+function blankItem(){ return { key:"", summary:"", points:3, team:"", state:"unassessed", notified:"", resolved:"" }; }
 
 /* four states: unassessed (nobody looked), clear (looked, nothing there),
    waiting (known dependency outstanding), ready (known dependency satisfied).
@@ -1291,9 +1820,15 @@ function carriesRisk(it){ return it.state === "unassessed"; }
 
 function teamOptions(sel){
   var html = '<option value=""' + (!sel ? " selected" : "") + '>' + esc(t("s3.team.none")) + '</option>';
-  teams.forEach(function(tm){
-    html += '<option value="' + esc(tm.name) + '"' + (tm.name && tm.name === sel ? " selected" : "") + '>' +
-            esc(tm.name || "—") + '</option>';
+  [["team", "s3.grp.team"], ["competence", "s3.grp.comp"]].forEach(function(g){
+    var list = teams.filter(function(tm){ return (tm.type === "competence" ? "competence" : "team") === g[0]; });
+    if (!list.length) return;
+    html += '<optgroup label="' + esc(t(g[1])) + '">';
+    list.forEach(function(tm){
+      html += '<option value="' + esc(tm.name) + '"' + (tm.name && tm.name === sel ? " selected" : "") + '>' +
+              esc(tm.name || "—") + '</option>';
+    });
+    html += '</optgroup>';
   });
   return html;
 }
@@ -1302,10 +1837,11 @@ function renderTable(){
   var tb = $("tbody");
   tb.innerHTML = "";
   if (!items.length){
-    tb.innerHTML = '<tr><td colspan="7" class="empty">' + t("s3.empty") + '</td></tr>';
+    tb.innerHTML = '<tr><td colspan="9" class="empty">' + t("s3.empty") + '</td></tr>';
     return;
   }
   items.forEach(function(it, i){
+    var hasDep = it.state === "waiting" || it.state === "ready";
     var tr = document.createElement("tr");
     tr.innerHTML =
       '<td class="ord">' + (i + 1) + '</td>' +
@@ -1319,6 +1855,8 @@ function renderTable(){
         '<option value="waiting"' + (it.state === "waiting" ? " selected" : "") + '>' + esc(t("s3.state.waiting")) + '</option>' +
         '<option value="ready"' + (it.state === "ready" ? " selected" : "") + '>' + esc(t("s3.state.ready")) + '</option>' +
       '</select></td>' +
+      '<td><input type="date" data-f="notified" data-i="' + i + '" value="' + esc(it.notified || "") + '"' + (hasDep ? "" : " disabled") + '></td>' +
+      '<td><input type="date" data-f="resolved" data-i="' + i + '" value="' + esc(it.resolved || "") + '"' + (hasDep ? "" : " disabled") + '></td>' +
       '<td><button class="del" data-del="' + i + '" aria-label="&times;">&times;</button></td>';
     tb.appendChild(tr);
   });
@@ -1327,18 +1865,22 @@ function renderTable(){
 $("tbody").addEventListener("input", function(e){
   var el = e.target, i = el.getAttribute("data-i"), f = el.getAttribute("data-f");
   if (i === null || !f) return;
+  if (f === "notified" || f === "resolved") return;   /* dates are applied on change */
   items[+i][f] = (f === "points") ? (parseFloat(el.value) || 0) : el.value;
   updateStats();
 });
 $("tbody").addEventListener("change", function(e){
   var el = e.target, i = el.getAttribute("data-i"), f = el.getAttribute("data-f");
   if (i === null || !f) return;
-  items[+i][f] = el.value;
-  if (f === "team" && el.value && (items[+i].state === "unassessed" || items[+i].state === "clear")) items[+i].state = "waiting";
+  var it = items[+i];
+  it[f] = (f === "points") ? (parseFloat(el.value) || 0) : el.value;
+  if (f === "team" && el.value && (it.state === "unassessed" || it.state === "clear")) it.state = "waiting";
   if (f === "state"){
-    if ((el.value === "waiting" || el.value === "ready") && !items[+i].team && teams.length) items[+i].team = teams[0].name;
-    if (el.value === "unassessed" || el.value === "clear") items[+i].team = "";
+    if ((el.value === "waiting" || el.value === "ready") && !it.team && teams.length) it.team = teams[0].name;
+    if (el.value === "unassessed" || el.value === "clear"){ it.team = ""; it.notified = ""; it.resolved = ""; }
+    if (el.value === "waiting") it.resolved = "";
   }
+  if (f === "resolved" && el.value && it.state === "waiting") it.state = "ready";
   renderTable(); renderTeams(); runForecast();
 });
 $("tbody").addEventListener("click", function(e){
@@ -1359,6 +1901,18 @@ function updateStats(){
   $("cap-p50").textContent = fmtN(r1(percentile(pts, 0.5)));
   $("cap-p85").textContent = fmtN(r1(percentile(pts, 0.15)));
   $("s-size").textContent = fmtN(r1(percentile(sizes, 0.5)));
+  var fp = readFlowParams();
+  var tp = fp.tp;
+  $("fcap-d50").textContent = fmtN(r1(percentile(tp, 0.5)));
+  $("fcap-d85").textContent = fmtN(r1(percentile(tp, 0.15)));
+  var wk = dayMode() === "cal" ? 7 : 5, weeks = [];
+  for (var w = 0; w < 2000; w++){
+    var sum = 0;
+    for (var dd = 0; dd < wk; dd++) sum += tp[Math.floor(Math.random() * tp.length)];
+    weeks.push(sum);
+  }
+  $("fcap-w50").textContent = fmtN(r1(percentile(weeks, 0.5)));
+  $("fcap-w85").textContent = fmtN(Math.floor(percentile(weeks, 0.15)));
   $("s-deps").textContent = items.filter(function(i){ return i.state === "waiting"; }).length + " / " + items.length;
   $("s-checked").textContent = items.filter(function(i){ return !carriesRisk(i); }).length + " / " + items.length;
 }
@@ -1427,10 +1981,11 @@ function itemHtml(i, f, p){
   var badge = "";
   if (it.state === "waiting"){
     var ti = teamIndex(it.team);
-    var over = ti >= 0 && (+teams[ti].p85 || 0) > p.sprintLen;
-    badge = '<span class="tag ' + (over ? "block" : "wait") + '">' + esc(it.team || t("s4.unassigned")) + '</span>';
+    var over = ti >= 0 && toWorkDays(+teams[ti].p85 || 0) > p.sprintLen;
+    badge = it.team ? depTag(it.team, over ? "block" : "wait")
+                    : '<span class="tag wait">' + esc(t("s4.unassigned")) + '</span>';
   } else if (it.state === "ready"){
-    badge = '<span class="tag ready">' + esc(it.team || "dep") + ' ' + t("s4.depready") + '</span>';
+    badge = '<span class="tag ready' + (isComp(it.team) ? " comp" : "") + '">' + esc(it.team || "dep") + ' ' + t("s4.depready") + '</span>';
   } else if (it.state === "unassessed"){
     badge = '<span class="tag unchecked">' + t("s4.unchecked") + '</span>';
   }
@@ -1450,29 +2005,31 @@ function itemHtml(i, f, p){
   '</div>';
 }
 
-function renderTeamLoad(f){
+/* surprise: per-team expected late-discovered load. flow mode counts items, sprint mode points. */
+function renderTeamLoad(surprise, flow){
   var host = $("teamload");
-  if (!f || !teams.length){
+  if (!surprise || !teams.length){
     host.innerHTML = '<p class="empty">' + t("s6.empty") + '</p>';
     return;
   }
   var rows = teams.map(function(tm, i){
     var known = items.filter(function(it){ return it.state === "waiting" && teamIndex(it.team) === i; })
-                     .reduce(function(a, b){ return a + (+b.points || 0); }, 0);
-    var surprise = f.surprisePts[i] || 0;
-    return { name: tm.name || "—", p85: +tm.p85 || 0, known: known, surprise: surprise, total: known + surprise };
+                     .reduce(function(a, b){ return a + (flow ? 1 : (+b.points || 0)); }, 0);
+    var s = surprise[i] || 0;
+    return { name: tm.name || "—", comp: tm.type === "competence", p85: +tm.p85 || 0, known: known, surprise: s, total: known + s };
   });
   var max = Math.max.apply(null, rows.map(function(r){ return r.total; }).concat([1]));
-  var html = '<p class="note" style="margin-bottom:18px">' + t("s6.note") + '</p>';
+  var html = '<p class="note" style="margin-bottom:18px">' + t(flow ? "s6.note.flow" : "s6.note") + '</p>';
   rows.sort(function(a, b){ return b.total - a.total; }).forEach(function(r){
     html +=
-      '<div style="display:grid;grid-template-columns:150px minmax(0,1fr) 200px;gap:14px;align-items:center;margin-bottom:11px">' +
-        '<span style="font-size:13.5px;font-weight:600">' + esc(r.name) + '</span>' +
+      '<div style="display:grid;grid-template-columns:170px minmax(0,1fr) 230px;gap:14px;align-items:center;margin-bottom:11px">' +
+        '<span style="font-size:13.5px;font-weight:600;line-height:1.3">' + esc(r.name) +
+          (r.comp ? '<br><span class="typepill">' + esc(t("s2.type.comp")) + '</span>' : '') + '</span>' +
         '<span style="display:flex;height:16px;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16);background:#fff">' +
           '<span style="width:' + (r.known / max * 100) + '%;background:var(--ink)"></span>' +
           '<span style="width:' + (r.surprise / max * 100) + '%;background:var(--signal)"></span>' +
         '</span>' +
-        '<span class="pts">' + t("s6.row", { known: fmtN(r1(r.known)), surprise: fmtN(r1(r.surprise)), p85: fmtN(r1(r.p85)) }) + '</span>' +
+        '<span class="pts">' + t(flow ? "s6.row.flow" : "s6.row", { known: fmtN(r1(r.known)), surprise: fmtN(r1(r.surprise)), p85: fmtN(r1(r.p85)) }) + '</span>' +
       '</div>';
   });
   html += '<div class="legend" style="margin-top:16px">' +
@@ -1482,17 +2039,24 @@ function renderTeamLoad(f){
 }
 
 function runForecast(){
-  var p = readParams();
   updateStats();
+  if (MODE === "flow") runFlowForecast();
+  else runSprintForecast();
+  renderMonitor();
+  saveLocal();
+}
+
+function runSprintForecast(){
+  var p = readParams();
   if (!items.length){
     lastForecast = null;
-    renderBoard(null, p); renderTeamLoad(null); renderPlan();
+    renderBoard(null, p); renderTeamLoad(null, false); renderPlan();
     return;
   }
   var f = runSim(p);
   lastForecast = { f: f, p: p };
   renderBoard(f, p);
-  renderTeamLoad(f);
+  renderTeamLoad(f.surprisePts, false);
   renderPlan();
   $("run-hint").textContent = t("s4.runs", { runs: fmtN(p.runs), w: nw(p.runs, "f.run"), n: p.history.length });
 }
@@ -1503,6 +2067,7 @@ function renderPlan(){
   var host = $("plan");
   var lateHost = $("plan-late");
   var sum = $("plan-summary");
+  if (MODE === "sprint") NEED = {};
   if (!items.length){
     host.innerHTML = '<p class="empty">' + t("s5.empty") + '</p>';
     lateHost.innerHTML = ""; sum.innerHTML = ""; $("plan-handoff").innerHTML = "";
@@ -1510,6 +2075,10 @@ function renderPlan(){
     return;
   }
   var pn = buildPlan();
+  if (MODE === "sprint"){
+    pn.cols.forEach(function(c){ c.pull.forEach(function(e){ if (e.team) NEED[e.i] = e.start; }); });
+    pn.missed.forEach(function(e){ if (e.team) NEED[e.i] = e.start; });
+  }
   var totalRaise = pn.cols.reduce(function(a, c){ return a + c.raise.length; }, 0);
   var urgent = pn.cols.reduce(function(a, c){
     return a + c.raise.filter(function(e){ return e.urgent; }).length; }, 0);
@@ -1558,7 +2127,9 @@ function renderPlan(){
         var it = items[e.i];
         html += '<div class="pull" style="border-style:dashed;flex-wrap:wrap"><span class="k">' + esc(it.key || t("nokey")) + '</span>' +
           '<span class="pts">' + esc(e.team) + ' · ' + (+it.points || 0) + ' ' + t("pt") + '</span>' +
-          '<span class="pts" style="flex-basis:100%">' + t("s5.held.req", { n: e.raiseSprint || 1 }) + '</span></div>';
+          '<span class="pts" style="flex-basis:100%">' +
+            (e.raised ? t("s5.held.raised", { date: fmtDate(parseISO(e.notified)) })
+                      : t("s5.held.req", { n: e.raiseSprint || 1 })) + '</span></div>';
       });
     }
     html += '</div>';
@@ -1570,7 +2141,8 @@ function renderPlan(){
       html += '<div class="req">' +
         '<span class="k">' + esc(e.team) + ' &rarr; ' + esc(it.key || t("nokey")) + '</span>' +
         '<span class="d">' + (e.urgent ? t("s5.today") : t("s5.by.date2", { date: fmtDate(e.raiseBy) })) +
-        ' · ' + t("s5.turn", { d: Math.ceil(e.wait), n: e.sprint }) + '</span></div>';
+        ' · ' + t("s5.turn", { d: Math.ceil(e.wait), n: e.sprint }) + '</span>' +
+        '<button type="button" class="mini" data-raise="' + e.i + '">' + t("btn.raised") + '</button></div>';
     });
     html += '</div></div>';
   });
@@ -1621,12 +2193,21 @@ function renderHandoff(pn){
     var from = e.raiseSprint || 1, to = e.sprint;
     html += '<span class="hlabel"><span class="k">' + esc(it.key || t("nokey")) + '</span>' +
             '<span class="t">' + esc(e.team) + '</span>' +
-            '<span class="hsum">' + (from === to
+            '<span class="hsum">' + (e.raised
+              ? t("s5.hand.raised", { date: fmtDate(parseISO(e.notified)), b: t("sprintShort", { n: to }), d: Math.ceil(e.wait) })
+              : from === to
               ? t("s5.hand.summary1", { a: t("sprintShort", { n: from }), d: Math.ceil(e.wait) })
               : t("s5.hand.summary", { a: t("sprintShort", { n: from }), b: t("sprintShort", { n: to }), d: Math.ceil(e.wait) })) +
             '</span></span>';
     html += '<span class="hcells" style="' + cols + '">';
     for (var c2 = 1; c2 <= pn.K; c2++){
+      if (e.raised){
+        /* already out: no ask cell, just the wait up to the sprint work starts */
+        if (c2 === to) html += '<span class="hcell work">' + t("s5.hand.start") + '</span>';
+        else if (c2 < to) html += '<span class="hcell wait">' + t("s5.hand.wait") + '</span>';
+        else html += '<span class="hcell"></span>';
+        continue;
+      }
       if (c2 === from && c2 === to) html += '<span class="hcell ask">' + t("s5.hand.same") + '</span>';
       else if (c2 === from) html += '<span class="hcell ask">' + t("s5.hand.ask") + '</span>';
       else if (c2 === to) html += '<span class="hcell work">' + t("s5.hand.start") + '</span>';
@@ -1650,22 +2231,46 @@ $("pl-mode").addEventListener("change", function(){
   renderPlan();
 });
 ["pl-sprints","pl-date","pl-conf","pl-start"].forEach(function(id){
-  $(id).addEventListener("change", renderPlan);
+  $(id).addEventListener("change", function(){ renderPlan(); renderMonitor(); });
 });
 
 /* ---------- import / export ---------- */
 
 function normHeader(h){ return String(h).toLowerCase().replace(/[^a-z]/g, ""); }
 
+function pad2(n){ return ("0" + n).slice(-2); }
+/* a spreadsheet date cell -> "YYYY-MM-DD", or "" if it is not a date */
+function cellToISO(v){
+  if (v == null || v === "") return "";
+  if (v instanceof Date) return toISO(v);
+  if (typeof v === "number" && isFinite(v)){
+    if (v < 20000 || v > 80000) return "";            /* Excel serial day, roughly 1954–2119 */
+    var d = new Date(Math.round((v - 25569) * 864e5));
+    return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate());
+  }
+  var s = String(v).trim(), m;
+  if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s))) return m[1] + "-" + pad2(m[2]) + "-" + pad2(m[3]);
+  if ((m = /^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/.exec(s))) return m[3] + "-" + pad2(m[2]) + "-" + pad2(m[1]);
+  var ms = Date.parse(s);
+  return isFinite(ms) ? toISO(new Date(ms)) : "";
+}
+
 function mapRow(row, headers){
   var it = blankItem();
-  var labels = "";
+  var labels = "", comp = false;
   headers.forEach(function(h, idx){
     var v = row[idx];
     if (v === undefined || v === null) return;
     var n = normHeader(h);
     if (n === "key" || n === "issuekey" || n === "id" || n === "issueid") it.key = String(v).trim();
     else if (n === "summary" || n === "title" || n === "name" || n === "description") it.summary = String(v).trim();
+    else if (n.indexOf("raised") >= 0 || n.indexOf("notified") >= 0 || n.indexOf("requested") >= 0 || n === "askedon")
+      it.notified = cellToISO(v);
+    else if (n.indexOf("answered") >= 0 || n.indexOf("resolved") >= 0 || n.indexOf("delivered") >= 0)
+      it.resolved = cellToISO(v);
+    else if (n.indexOf("competenc") >= 0 || n === "skill" || n === "skills"){
+      if (String(v).trim()){ it.team = String(v).trim(); comp = true; }
+    }
     else if (n.indexOf("point") >= 0 || n === "estimate" || n === "estimation" || n === "sp" || n === "effort"){
       var f = parseFloat(String(v).replace(",", "."));
       if (isFinite(f)) it.points = f;
@@ -1685,12 +2290,14 @@ function mapRow(row, headers){
              labels.indexOf("checked") >= 0) it.state = "clear";
   }
   if (it.state === "unassessed" && it.team) it.state = "waiting";
+  if (it.state === "waiting" && it.resolved) it.state = "ready";
   if (it.state === "waiting" || it.state === "ready"){
     if (!it.team) it.team = "Unassigned";
-    ensureTeam(it.team, null);
+    ensureTeam(it.team, null, comp ? "competence" : "team");
     it.team = teams[teamIndex(it.team)].name;
+    if (it.state === "waiting") it.resolved = "";
   } else {
-    it.team = "";
+    it.team = ""; it.notified = ""; it.resolved = "";
   }
   return it;
 }
@@ -1721,7 +2328,26 @@ function importWorkbook(data, name){
     items = out;
 
     var extra = "";
-    if (histName){
+    if (histName && MODE === "flow"){
+      /* one number per day: the last plain number on each row (a date column is skipped) */
+      var frows = XLSX.utils.sheet_to_json(wb.Sheets[histName], { header: 1, blankrows: false });
+      var vals = [];
+      frows.forEach(function(row){
+        var last = null;
+        (row || []).forEach(function(c){
+          var s = String(c == null ? "" : c).trim();
+          if (/^\d+([.,]\d+)?$/.test(s)){
+            var f = parseFloat(s.replace(",", "."));
+            if (f < 1000) last = f;
+          }
+        });
+        if (last !== null) vals.push(last);
+      });
+      if (vals.length){
+        $("f-throughput").value = vals.join(", ");
+        extra = t("msg.import.extra.flow", { n: vals.length, w: nw(vals.length, "f.day") });
+      }
+    } else if (histName){
       var hrows = XLSX.utils.sheet_to_json(wb.Sheets[histName], { header: 1, blankrows: false });
       var lines = [];
       for (var q = 0; q < hrows.length; q++){
@@ -1770,26 +2396,33 @@ drop.addEventListener("drop", function(e){
 });
 
 $("btn-tmpl").addEventListener("click", function(){
-  var backlog = [ t("tmpl.hdr") ].concat([
-    ["PAY-104","Card tokenisation swap",5,"Security","dependency","waiting"],
-    ["AUTH-12","Session expiry banner",3,"","","clear"],
-    ["BIL-3","Invoice PDF rewrite",8,"UX","blocked-by","waiting"],
-    ["REP-7","Weekly usage report",5,"","","unassessed"]
+  var today = todayMidnight();
+  var ago = function(n){ return toISO(workingAdd(today, -n)); };
+  var backlog = [ t("tmpl.hdr").concat(["Raised On","Answered On"]) ].concat([
+    ["PAY-104","Card tokenisation swap",5,"Security","dependency","waiting",ago(6),""],
+    ["AUTH-12","Session expiry banner",3,"","","clear","",""],
+    ["BIL-3","Invoice PDF rewrite",8,"UX","blocked-by","waiting","",""],
+    ["PLAT-31","Vault client upgrade",5,"Platform","","ready",ago(9),ago(2)],
+    ["REP-7","Weekly usage report",5,"","","unassessed","",""]
   ]);
-  var hist = [["S-20",2,3,5,5,3,2],["S-21",5,5,8,3],["S-22",3,2,3,5,5,3],["S-23",8,5,3]];
+  var hist = MODE === "flow"
+    ? [["Date","Items done"]].concat([1,0,2,1,0,1,3,0,1,2].map(function(v, i){ return [ago(10 - i), v]; }))
+    : [[t("tmpl.sprint"), t("tmpl.sizes")],["S-20",2,3,5,5,3,2],["S-21",5,5,8,3],["S-22",3,2,3,5,5,3],["S-23",8,5,3]];
   var wb = XLSX.utils.book_new();
   var ws1 = XLSX.utils.aoa_to_sheet(backlog);
-  ws1["!cols"] = [{wch:12},{wch:34},{wch:13},{wch:18},{wch:14},{wch:10}];
+  ws1["!cols"] = [{wch:12},{wch:34},{wch:13},{wch:18},{wch:14},{wch:10},{wch:12},{wch:12}];
   XLSX.utils.book_append_sheet(wb, ws1, t("tmpl.sheet1"));
-  var ws2 = XLSX.utils.aoa_to_sheet([[t("tmpl.sprint"), t("tmpl.sizes")]].concat(hist));
+  var ws2 = XLSX.utils.aoa_to_sheet(hist);
   ws2["!cols"] = [{wch:10}];
   XLSX.utils.book_append_sheet(wb, ws2, t("tmpl.sheet2"));
   XLSX.writeFile(wb, "backlog-template.xlsx");
 });
 
-$("btn-savejson").addEventListener("click", function(){
-  var payload = {
+function getSetup(){
+  return {
+    version: 2,
     parameters: {
+      mode: MODE,
       history: $("p-throughput").value,
       sprintLength: +$("p-sprintlen").value,
       lateDiscoveryPct: +$("p-late").value,
@@ -1797,12 +2430,72 @@ $("btn-savejson").addEventListener("click", function(){
       runs: +$("p-runs").value,
       basis: $("p-basis").value,
       backfill: $("p-backfill").value,
-      language: LANG
+      dayCount: dayMode(),
+      language: LANG,
+      flow: {
+        throughput: $("f-throughput").value,
+        wip: +$("f-wip").value,
+        inProgress: +$("f-inprog").value,
+        confidence: +$("f-conf").value
+      }
     },
-    teams: teams,
+    teams: teams.map(function(tm){ return { name: tm.name, type: tm.type || "team", p50: tm.p50 === "" ? "" : +tm.p50, p85: +tm.p85 || 0 }; }),
     items: items
   };
-  download(JSON.stringify(payload, null, 2), "sprint-forecast-setup.json", "application/json");
+}
+
+/* restores a setup; files from the sprint-only version (no mode, p50, dates) load unchanged */
+function applySetup(d, withLanguage){
+  var pr = d.parameters;
+  if (pr){
+    if (pr.history) $("p-throughput").value = pr.history;
+    $("p-sprintlen").value = pr.sprintLength || 10;
+    $("p-late").value = pr.lateDiscoveryPct || 0;
+    $("p-horizon").value = pr.horizon || 3;
+    $("p-runs").value = pr.runs || 3000;
+    if (pr.basis) $("p-basis").value = pr.basis;
+    if (pr.backfill !== undefined) $("p-backfill").value = String(pr.backfill);
+    $("p-daycount").value = pr.dayCount === "cal" ? "cal" : "work";
+    if (pr.flow){
+      if (pr.flow.throughput) $("f-throughput").value = pr.flow.throughput;
+      if (pr.flow.wip) $("f-wip").value = pr.flow.wip;
+      if (pr.flow.inProgress !== undefined) $("f-inprog").value = pr.flow.inProgress;
+      if (pr.flow.confidence) $("f-conf").value = pr.flow.confidence;
+    }
+    if (pr.mode === "flow" || pr.mode === "sprint") setMode(pr.mode);
+    if (withLanguage && pr.language && STR[pr.language]){ LANG = pr.language; applyLang(); }
+  }
+  if (Array.isArray(d.teams)) teams = d.teams.map(function(tm){
+    return { name: tm.name || "", type: tm.type === "competence" ? "competence" : "team",
+             p50: (tm.p50 === "" || tm.p50 == null || !(+tm.p50 > 0)) ? "" : +tm.p50, p85: +tm.p85 || 0 };
+  });
+  if (Array.isArray(d.items)) items = d.items.map(function(i){
+    var st = normState(i.state);
+    var dep = st === "waiting" || st === "ready";
+    return { key:i.key||"", summary:i.summary||"", points:+i.points||0,
+             team: dep ? (i.team || "") : "", state: st,
+             notified: dep ? cellToISO(i.notified || "") : "",
+             resolved: st === "ready" ? cellToISO(i.resolved || "") : "" };
+  });
+}
+
+var STORE_KEY = "lan-dependency-forecast-v2";
+function saveLocal(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(getSetup())); } catch (e){ /* private mode or full */ }
+}
+function loadLocal(){
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return false;
+    var d = JSON.parse(raw);
+    if (!d || !Array.isArray(d.items)) return false;
+    applySetup(d, false);
+    return true;
+  } catch (e){ return false; }
+}
+
+$("btn-savejson").addEventListener("click", function(){
+  download(JSON.stringify(getSetup(), null, 2), "dependency-forecast-setup.json", "application/json");
 });
 
 $("btn-loadjson").addEventListener("click", function(){ $("jsonfile").click(); });
@@ -1813,24 +2506,7 @@ $("jsonfile").addEventListener("change", function(e){
   reader.onload = function(ev){
     try {
       var d = JSON.parse(ev.target.result);
-      if (d.parameters){
-        if (d.parameters.history) $("p-throughput").value = d.parameters.history;
-        $("p-sprintlen").value = d.parameters.sprintLength || 10;
-        $("p-late").value = d.parameters.lateDiscoveryPct || 0;
-        $("p-horizon").value = d.parameters.horizon || 3;
-        $("p-runs").value = d.parameters.runs || 3000;
-        if (d.parameters.basis) $("p-basis").value = d.parameters.basis;
-        if (d.parameters.backfill !== undefined) $("p-backfill").value = String(d.parameters.backfill);
-        if (d.parameters.language && STR[d.parameters.language]){ LANG = d.parameters.language; applyLang(); }
-      }
-      if (Array.isArray(d.teams)) teams = d.teams.map(function(tm){
-        return { name: tm.name || "", p85: +tm.p85 || 0 };
-      });
-      if (Array.isArray(d.items)) items = d.items.map(function(i){
-        var st = normState(i.state);
-        return { key:i.key||"", summary:i.summary||"", points:+i.points||0,
-                 team: (st === "waiting" || st === "ready") ? (i.team || "") : "", state: st };
-      });
+      applySetup(d, true);
       renderTeams(); renderTable(); runForecast();
       $("import-msg").innerHTML = '<div class="msg">' + t("msg.restored") + '</div>';
     } catch (err){
@@ -1841,19 +2517,50 @@ $("jsonfile").addEventListener("change", function(e){
   e.target.value = "";
 });
 
+function csvCell(v){
+  v = v == null ? "" : String(v);
+  return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function monitorCsv(i, byItem){
+  var r = byItem[i];
+  if (!r) return ["", "", "", "", ""];
+  return [r.elapsed, toISO(r.due50), toISO(r.due85), r.status, r.status === "done" ? "" : r.left85];
+}
+var MON_HEAD = ["ElapsedDays","P50Due","P85Due","MonitorStatus","DaysToP85"];
+
 $("btn-csv").addEventListener("click", function(){
   if (!lastForecast) return;
   var f = lastForecast.f, p = lastForecast.p;
-  var head = ["Key","Summary","Points","DependsOnTeam","State","ForecastSprint"];
+  var byItem = {}; monitorRows().forEach(function(r){ byItem[r.i] = r; });
+  var head = ["Key","Summary","Points","DependsOn","Type","State","RaisedOn","AnsweredOn","ForecastSprint"];
   for (var s = 0; s < p.horizon; s++) head.push("P_by_sprint_" + (s + 1));
-  var lines = [head.join(",")];
+  var lines = [head.concat(MON_HEAD).join(",")];
   items.forEach(function(it, i){
-    var row = [it.key, '"' + String(it.summary).replace(/"/g, '""') + '"', it.points, it.team, it.state,
+    var row = [it.key, it.summary, it.points, it.team, it.team ? (isComp(it.team) ? "competence" : "team") : "",
+               it.state, it.notified || "", it.resolved || "",
                f.placement[i] < 0 ? "beyond" : (f.placement[i] + 1)];
     for (var s2 = 0; s2 < p.horizon; s2++) row.push((f.cum[i][s2] || 0).toFixed(3));
-    lines.push(row.join(","));
+    lines.push(row.concat(monitorCsv(i, byItem)).map(csvCell).join(","));
   });
   download(lines.join("\n"), "sprint-forecast.csv", "text/csv");
+});
+
+$("btn-csv-f").addEventListener("click", function(){
+  if (!lastFlow) return;
+  var byItem = {}; monitorRows().forEach(function(r){ byItem[r.i] = r; });
+  var head = ["Key","Summary","Points","DependsOn","Type","State","RaisedOn","AnsweredOn",
+              "PulledP50","PulledEarliest","DoneP50","DoneAtConfidence","RaiseBy","CheckBy","DependencyStatus"];
+  var lines = [head.concat(MON_HEAD).join(",")];
+  lastFlow.plan.forEach(function(r){
+    var it = items[r.i];
+    var status = r.kind === "toraise" ? "raise-" + r.lane : r.kind === "raised" ? "raised-" + r.risk : r.kind;
+    var row = [it.key, it.summary, it.points, it.team, it.team ? (isComp(it.team) ? "competence" : "team") : "",
+               it.state, it.notified || "", it.resolved || "",
+               toISO(r.pull50), toISO(r.pullEarly), toISO(r.done50), toISO(r.doneC),
+               r.raiseBy ? toISO(r.raiseBy) : "", r.checkBy ? toISO(r.checkBy) : "", status];
+    lines.push(row.concat(monitorCsv(r.i, byItem)).map(csvCell).join(","));
+  });
+  download(lines.join("\n"), "flow-forecast.csv", "text/csv");
 });
 
 function download(text, name, mime){
@@ -1877,9 +2584,45 @@ $("btn-clear").addEventListener("click", function(){
   items = []; renderTable(); renderTeams(); runForecast();
 });
 $("btn-run").addEventListener("click", runForecast);
+$("btn-run-f").addEventListener("click", runForecast);
 
-["p-throughput","p-sprintlen","p-late","p-horizon","p-runs","p-basis","p-backfill"].forEach(function(id){
+["p-throughput","p-sprintlen","p-late","p-horizon","p-runs","p-basis","p-backfill","p-daycount",
+ "f-throughput","f-wip","f-inprog","f-start","f-conf"].forEach(function(id){
   $(id).addEventListener("change", function(){ renderTeams(); runForecast(); });
+});
+$("mon-filter").addEventListener("change", renderMonitor);
+
+var modeButtons = document.querySelectorAll("[data-setmode]");
+for (var mb = 0; mb < modeButtons.length; mb++){
+  modeButtons[mb].addEventListener("click", function(){
+    var m = this.getAttribute("data-setmode");
+    if (m === MODE) return;
+    setMode(m);
+    renderTeams(); renderTable(); runForecast();
+  });
+}
+
+/* quick actions on cards: start the clock, stop the clock, adopt observed response times */
+document.addEventListener("click", function(e){
+  var el = e.target.closest ? e.target.closest("[data-raise],[data-answer],[data-calib]") : null;
+  if (!el) return;
+  var today = toISO(todayMidnight());
+  if (el.hasAttribute("data-raise")){
+    var a = items[+el.getAttribute("data-raise")];
+    if (a){ a.notified = today; a.resolved = ""; a.state = "waiting"; }
+  } else if (el.hasAttribute("data-answer")){
+    var b = items[+el.getAttribute("data-answer")];
+    if (b){ b.state = "ready"; b.resolved = today; }
+  } else {
+    var ti = +el.getAttribute("data-calib");
+    var o = observedTimes(ti);
+    if (teams[ti] && o.length){
+      var o50 = r1(percentile(o, 0.5)), o85 = r1(percentile(o, 0.85));
+      teams[ti].p85 = Math.max(o85, 0.5);
+      teams[ti].p50 = (o50 > 0 && o50 < teams[ti].p85) ? o50 : "";
+    }
+  }
+  renderTeams(); renderTable(); runForecast();
 });
 
 var langButtons = document.querySelectorAll("[data-lang]");
@@ -1889,31 +2632,37 @@ for (var lb = 0; lb < langButtons.length; lb++){
 
 /* ---------- demo data ---------- */
 
-var demoTeams = { en: ["Security","UX","Platform","Data"], pl: ["Bezpieczeństwo","UX","Platforma","Dane"] };
-var demoP85 = [14, 6, 9, 18];
+var demoTeams = { en: ["Security","UX","Platform","Data","Database expertise"],
+                  pl: ["Bezpieczeństwo","UX","Platforma","Dane","Kompetencje bazodanowe"] };
+var demoTypes = ["team","team","team","team","competence"];
+var demoP50 = [6, 3, 4, 7, 3];
+var demoP85 = [14, 6, 9, 18, 8];
+/* key, points, team, state, summary en, summary pl, raised (working days ago), answered (working days ago) */
 var demoItems = [
   ["AUTH-12", 3, -1, "clear",      "Session expiry banner",     "Baner wygaśnięcia sesji"],
-  ["PAY-104", 5,  0, "waiting",    "Card tokenisation swap",    "Wymiana tokenizacji kart"],
+  ["PAY-104", 5,  0, "waiting",    "Card tokenisation swap",    "Wymiana tokenizacji kart", 16],
   ["REP-7",   5, -1, "clear",      "Weekly usage report",       "Tygodniowy raport użycia"],
-  ["BIL-3",   8,  1, "waiting",    "Invoice PDF rewrite",       "Przebudowa faktur PDF"],
+  ["BIL-3",   8,  1, "waiting",    "Invoice PDF rewrite",       "Przebudowa faktur PDF", 4],
   ["NOT-9",   2, -1, "clear",      "Digest email opt-out",      "Rezygnacja z podsumowań"],
   ["SEA-2",   8,  1, "waiting",    "Faceted search filters",    "Filtry wyszukiwania"],
-  ["PLAT-31", 5,  2, "ready",      "Vault client upgrade",      "Aktualizacja klienta Vault"],
+  ["PLAT-31", 5,  2, "ready",      "Vault client upgrade",      "Aktualizacja klienta Vault", 12, 4],
   ["PAY-110", 5, -1, "unassessed", "Refund reconciliation",     "Uzgadnianie zwrotów"],
   ["ADM-4",   3, -1, "clear",      "Bulk user import",          "Masowy import użytkowników"],
-  ["ADM-5",   3,  0, "waiting",    "Role audit log",            "Dziennik audytu ról"],
+  ["ADM-5",   3,  4, "waiting",    "Role audit log",            "Dziennik audytu ról", 1],
   ["MOB-1",   8, -1, "unassessed", "Offline draft sync",        "Synchronizacja szkiców offline"],
   ["MOB-2",   5,  2, "waiting",    "Push token rotation",       "Rotacja tokenów push"],
-  ["DAT-8",   8,  3, "waiting",    "Event schema v2",           "Schemat zdarzeń v2"],
+  ["DAT-8",   8,  3, "waiting",    "Event schema v2",           "Schemat zdarzeń v2", 5],
   ["FIN-9",   5, -1, "unassessed", "Tax rules table",           "Tabela reguł podatkowych"],
-  ["SEA-5",   5,  3, "waiting",    "Search relevance tuning",   "Strojenie trafności wyszukiwania"]
+  ["SEA-5",   5,  1, "waiting",    "Search relevance tuning",   "Strojenie trafności wyszukiwania"]
 ];
 function loadDemo(){
   var names = demoTeams[LANG] || demoTeams.en;
-  teams = names.map(function(n, i){ return { name: n, p85: demoP85[i] }; });
+  var today = todayMidnight();
+  var ago = function(n){ return n == null ? "" : toISO(workingAdd(today, -n)); };
+  teams = names.map(function(n, i){ return { name: n, type: demoTypes[i], p50: demoP50[i], p85: demoP85[i] }; });
   items = demoItems.map(function(r){
     return { key: r[0], points: r[1], team: r[2] >= 0 ? names[r[2]] : "", state: r[3],
-             summary: LANG === "pl" ? r[5] : r[4] };
+             summary: LANG === "pl" ? r[5] : r[4], notified: ago(r[6]), resolved: ago(r[7]) };
   });
 }
 $("btn-demo").addEventListener("click", function(){
@@ -1922,6 +2671,454 @@ $("btn-demo").addEventListener("click", function(){
   $("import-msg").innerHTML = "";
 });
 
+
+/* ---------- planning mode ---------- */
+
+function setMode(m){
+  MODE = m === "flow" ? "flow" : "sprint";
+  document.body.classList.toggle("mode-flow", MODE === "flow");
+  document.body.classList.toggle("mode-sprint", MODE !== "flow");
+  var b = document.querySelectorAll("[data-setmode]");
+  for (var i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", b[i].getAttribute("data-setmode") === MODE ? "true" : "false");
+  applyLang();
+  renumber();
+}
+function renumber(){
+  var secs = document.querySelectorAll("section"), n = 0;
+  for (var i = 0; i < secs.length; i++){
+    var m = secs[i].getAttribute("data-mode");
+    if (m && m !== MODE) continue;
+    n++;
+    var num = secs[i].querySelector(".num");
+    if (num) num.textContent = n;
+  }
+}
+
+/* ---------- flow engine ---------- */
+
+/* daily throughput: numbers separated by commas, spaces or new lines; "label: n" lines are fine */
+function parseDaily(text){
+  var out = [];
+  String(text).split(/\n+/).forEach(function(line){
+    var colon = line.lastIndexOf(":");
+    var body = colon > -1 ? line.slice(colon + 1) : line;
+    body.split(/[,;\s]+/).forEach(function(x){
+      if (/^\d+(\.\d+)?$/.test(x)) out.push(parseFloat(x));
+    });
+  });
+  return out;
+}
+
+function readFlowParams(){
+  var tp = parseDaily($("f-throughput").value);
+  if (!tp.some(function(v){ return v > 0; })) tp = [1];
+  return {
+    tp: tp,
+    wip: Math.max(1, Math.round(+$("f-wip").value || 1)),
+    inprog: Math.max(0, Math.round(+$("f-inprog").value || 0)),
+    start: parseISO($("f-start").value) || todayMidnight(),
+    conf: Math.min(0.99, Math.max(0.5, (+$("f-conf").value || 85) / 100)),
+    runs: Math.min(20000, Math.max(200, Math.round(+$("p-runs").value || 3000))),
+    pLate: Math.min(1, Math.max(0, (+$("p-late").value || 0) / 100))
+  };
+}
+
+/* Monte Carlo on daily throughput. For every run, record the day the m-th item finishes.
+   Item k of the backlog is pulled when a WIP slot frees for it, and done when the
+   (in-progress + k + 1)-th finish happens — FIFO in priority order. */
+function runFlow(fp){
+  var n = items.length;
+  var total = fp.inprog + n;
+  var R = fp.runs, MAXD = 3000;
+  var tp = fp.tp, L = tp.length;
+  var reach = [];
+  for (var m0 = 0; m0 < total; m0++) reach.push(new Uint16Array(R));
+  for (var r = 0; r < R; r++){
+    var cum = 0, day = 0, m = 0;
+    while (m < total && day < MAXD){
+      day++;
+      cum += tp[Math.floor(Math.random() * L)];
+      while (m < total && m + 1 <= cum){ reach[m][r] = day; m++; }
+    }
+    while (m < total){ reach[m][r] = MAXD; m++; }
+  }
+  reach.forEach(function(a){ a.sort(); });
+  function q(a, p){ return a[Math.min(a.length - 1, Math.max(0, Math.round((a.length - 1) * p)))]; }
+  var free = Math.max(0, fp.wip - fp.inprog);
+  return items.map(function(_, k){
+    var pt = k + 1 - free;                 /* finishes needed before a slot opens for item k */
+    var pa = pt <= 0 ? null : reach[pt - 1];
+    var fa = reach[fp.inprog + k];
+    return {
+      pullEarly: pa ? q(pa, 1 - fp.conf) : 0,
+      pull50: pa ? q(pa, 0.5) : 0,
+      done50: q(fa, 0.5),
+      doneC: q(fa, fp.conf)
+    };
+  });
+}
+
+function buildFlowPlan(fp, fc){
+  var today = todayMidnight();
+  var week = dayMode() === "cal" ? 7 : 5;
+  var w = surpriseWeights(), avgRespC = 0;
+  teams.forEach(function(tm, i){ avgRespC += w[i] * teamQ(tm, fp.conf); });
+
+  return items.map(function(it, k){
+    var f = fc[k];
+    var r = { i: k, kind: "clear",
+              pullEarly: addDays(fp.start, f.pullEarly), pull50: addDays(fp.start, f.pull50),
+              done50: addDays(fp.start, f.done50), doneC: addDays(fp.start, f.doneC) };
+    var ti = teamIndex(it.team);
+    if (it.state === "waiting" && ti >= 0){
+      var tm = teams[ti];
+      if (!it.notified){
+        r.kind = "toraise";
+        r.resp = teamQ(tm, fp.conf);
+        r.raiseBy = addDays(r.pullEarly, -Math.ceil(r.resp));
+        r.slack = daysBetween(today, r.raiseBy);
+        r.lane = r.slack <= 0 ? "now" : (r.slack <= week ? "soon" : "later");
+      } else {
+        r.kind = "raised";
+        var el = itemElapsed(it);
+        r.answerC = addDays(today, Math.ceil(remainingQuantile(tm, el, fp.conf)));
+        r.answer50 = addDays(today, Math.ceil(remainingQuantile(tm, el, 0.5)));
+        r.risk = r.answer50 > r.pull50 ? "block" : (r.answerC > r.pullEarly ? "risk" : "ok");
+      }
+    } else if (it.state === "ready"){
+      r.kind = "ready";
+    } else if (it.state === "unassessed"){
+      r.kind = "check";
+      r.checkBy = addDays(r.pullEarly, -Math.ceil(avgRespC));
+    }
+    return r;
+  });
+}
+
+function flowSurprise(fp){
+  var w = surpriseWeights();
+  var n = items.filter(carriesRisk).length;
+  return teams.map(function(_, i){ return n * fp.pLate * w[i]; });
+}
+
+function runFlowForecast(){
+  var fp = readFlowParams();
+  NEED = {};
+  if (!items.length){
+    lastFlow = null;
+    $("fl-summary").innerHTML = "";
+    $("fl-table").innerHTML = '<p class="empty">' + t("fl4.empty") + '</p>';
+    $("fr-summary").innerHTML = ""; $("fr-board").innerHTML = "";
+    $("fr-timeline").style.display = "none";
+    $("fl-hint").textContent = ""; $("fr-hint").textContent = "";
+    renderTeamLoad(null, true);
+    return;
+  }
+  var fc = runFlow(fp);
+  var plan = buildFlowPlan(fp, fc);
+  lastFlow = { fp: fp, fc: fc, plan: plan };
+  plan.forEach(function(r){ if (r.kind === "toraise" || r.kind === "raised") NEED[r.i] = r.pullEarly; });
+  renderFlowTable(plan, fp);
+  renderRaise(plan, fp);
+  $("fr-timeline").style.display = "";
+  renderTimeline(plan, fp);
+  renderTeamLoad(flowSurprise(fp), true);
+  $("fl-hint").textContent = t("fl4.hint", { runs: fmtN(fp.runs), w: nw(fp.runs, "f.run"), n: fp.tp.length });
+  $("fr-hint").textContent = t("fl5.hint", { date: fmtDate(todayMidnight()), p: pct(fp.conf) });
+}
+
+function flowStatus(r){
+  var it = items[r.i];
+  if (r.kind === "toraise"){
+    var tag = r.lane === "now"
+      ? '<span class="tag block">' + (r.slack < 0 ? t("st.raiselate", { d: -r.slack }) : t("st.raisenow")) + '</span>'
+      : '<span class="tag ' + (r.lane === "soon" ? "wait" : "ready") + '">' + t("st.raiseby", { date: fmtDate(r.raiseBy) }) + '</span>';
+    return tag + ' <button type="button" class="mini" data-raise="' + r.i + '">' + t("btn.raised") + '</button>';
+  }
+  if (r.kind === "raised"){
+    var cls = r.risk === "ok" ? "ready" : r.risk === "risk" ? "wait" : "block";
+    return '<span class="tag ' + cls + '">' + t("st.raised." + r.risk, { date: fmtDate(parseISO(it.notified)) }) + '</span>';
+  }
+  if (r.kind === "ready") return '<span class="tag done">' + t("st.ready") + '</span>';
+  if (r.kind === "check")
+    return '<span class="tag ' + (r.checkBy < todayMidnight() ? "wait" : "unchecked") + '">' + t("st.checkby", { date: fmtDate(r.checkBy) }) + '</span>';
+  return '<span class="pts">—</span>';
+}
+
+function renderFlowTable(plan, fp){
+  var cp = pct(fp.conf);
+  var last = plan[plan.length - 1];
+  var deps = plan.filter(function(r){ return r.kind === "toraise" || r.kind === "raised"; }).length;
+  var notRaised = plan.filter(function(r){ return r.kind === "toraise"; }).length;
+  var broken = monitorRows().filter(function(r){ return r.status === "broken"; }).length;
+  var unchecked = plan.filter(function(r){ return r.kind === "check"; }).length;
+  $("fl-summary").innerHTML =
+    stat(fmtDate(last.done50), t("fl4.stat.done.k")) +
+    stat(fmtDate(last.doneC), t("fl4.stat.doneC.k", { p: cp })) +
+    stat(t("fl4.stat.deps", { n: deps, w: nw(deps, "f.item") }), t("fl4.stat.deps.k", { m: notRaised })) +
+    stat(broken, t("fl4.stat.broken.k")) +
+    stat(unchecked, t("fl4.stat.unchecked.k"));
+
+  var html = '<table class="ftable"><thead><tr><th></th>' +
+    '<th>' + t("fl4.th.key") + '</th><th>' + t("fl4.th.dep") + '</th>' +
+    '<th>' + t("fl4.th.pull50") + '</th><th>' + t("fl4.th.pullE", { p: cp }) + '</th>' +
+    '<th>' + t("fl4.th.done50") + '</th><th>' + t("fl4.th.doneC", { p: cp }) + '</th>' +
+    '<th>' + t("fl4.th.status") + '</th></tr></thead><tbody>';
+  plan.forEach(function(r, k){
+    var it = items[r.i];
+    var dep = it.team ? depTag(it.team, it.state === "ready" ? "ready" : "wait")
+            : it.state === "unassessed" ? '<span class="tag unchecked">' + t("s4.unchecked") + '</span>'
+            : '<span class="pts">—</span>';
+    var warn = (r.kind === "toraise" && r.lane === "now") || (r.kind === "raised" && r.risk !== "ok");
+    html += '<tr' + (warn ? ' class="warn"' : '') + '>' +
+      '<td class="ord">' + (k + 1) + '</td>' +
+      '<td><strong>' + esc(it.key || t("nokey")) + '</strong>' + (it.summary ? '<span class="s">' + esc(it.summary) + '</span>' : '') + '</td>' +
+      '<td>' + dep + '</td>' +
+      '<td class="d">' + fmtDate(r.pull50) + '</td>' +
+      '<td class="d">' + fmtDate(r.pullEarly) + '</td>' +
+      '<td class="d">' + fmtDate(r.done50) + '</td>' +
+      '<td class="d">' + fmtDate(r.doneC) + '</td>' +
+      '<td>' + flowStatus(r) + '</td></tr>';
+  });
+  $("fl-table").innerHTML = html + '</tbody></table>';
+}
+
+function renderRaise(plan, fp){
+  var cp = pct(fp.conf);
+  var lane = function(name){ return plan.filter(function(r){ return r.kind === "toraise" && r.lane === name; })
+                                       .sort(function(a, b){ return a.raiseBy - b.raiseBy; }); };
+  var now = lane("now"), soon = lane("soon"), later = lane("later");
+  var raised = plan.filter(function(r){ return r.kind === "raised"; });
+  var check = plan.filter(function(r){ return r.kind === "check"; }).sort(function(a, b){ return a.checkBy - b.checkBy; });
+
+  $("fr-summary").innerHTML =
+    stat(now.length, t("fl5.stat.now.k")) +
+    stat(soon.length, t("fl5.stat.soon.k")) +
+    stat(later.length, t("fl5.stat.later.k")) +
+    stat(raised.length, t("fl5.stat.raised.k")) +
+    stat(check.length, t("fl5.stat.check.k"));
+
+  function card(r){
+    var it = items[r.i];
+    var d = r.slack < 0
+      ? t("fl5.card.late", { d: -r.slack, need: fmtDate(r.pullEarly) })
+      : t("fl5.card", { date: fmtDate(r.raiseBy), need: fmtDate(r.pullEarly), d: Math.ceil(r.resp), p: cp });
+    return '<div class="req"' + (r.lane === "later" ? ' style="background:#fff"' : '') + '>' +
+      '<span class="k">' + esc(it.team) + ' &rarr; ' + esc(it.key || t("nokey")) + '</span>' +
+      '<span class="d">' + d + '</span>' +
+      '<button type="button" class="mini" data-raise="' + r.i + '">' + t("btn.raised") + '</button></div>';
+  }
+  function checkCard(r){
+    var it = items[r.i];
+    return '<div class="pull unchecked" style="flex-wrap:wrap"><span class="k">' + esc(it.key || t("nokey")) + '</span>' +
+      '<span class="pts" style="flex-basis:100%">' + t("fl5.card.check", { date: fmtDate(r.checkBy), need: fmtDate(r.pullEarly) }) + '</span></div>';
+  }
+  function col(title, list, render, conf){
+    return '<div class="col" style="--conf:' + conf + '%"><h3>' + title + '</h3><div class="lane">' +
+      (list.length ? list.map(render).join("") : '<p class="empty">' + t("fl5.none") + '</p>') + '</div></div>';
+  }
+  $("fr-board").innerHTML =
+    col(t("fl5.lane.now"), now, card, now.length ? 100 : 0) +
+    col(t("fl5.lane.soon"), soon, card, 0) +
+    col(t("fl5.lane.later"), later, card, 0) +
+    col(t("fl5.lane.check"), check, checkCard, 0);
+}
+
+function renderTimeline(plan, fp){
+  var host = $("fr-timeline");
+  var today = todayMidnight();
+  var head = '<h3 style="margin-bottom:6px">' + t("fl5.tl.title") + '</h3>' +
+             '<p class="note" style="font-size:13px;margin-bottom:18px">' + t("fl5.tl.note") + '</p>';
+  var rows = [];
+  plan.forEach(function(r){
+    if (r.kind !== "toraise" && r.kind !== "raised") return;
+    var it = items[r.i], ti = teamIndex(it.team);
+    if (ti < 0) return;
+    var d = teamDist(teams[ti]);
+    var raised = r.kind === "raised";
+    var s = raised ? parseISO(it.notified) : (r.raiseBy < today ? today : r.raiseBy);
+    rows.push({ r: r, it: it, s: s, raised: raised, need: r.pullEarly,
+                a: addDays(s, Math.ceil(distQuantile(d, 0.5))), b: addDays(s, Math.ceil(distQuantile(d, 0.85))) });
+  });
+  if (!rows.length){ host.innerHTML = head + '<p class="empty">' + t("fl5.tl.none") + '</p>'; return; }
+  rows.sort(function(x, y){ return x.need - y.need; });
+
+  var min = today, max = today;
+  rows.forEach(function(w){
+    if (w.s < min) min = w.s;
+    if (w.b > max) max = w.b;
+    if (w.need > max) max = w.need;
+  });
+  max = addDays(max, 2);
+  var span = Math.max(1, daysBetween(min, max));
+  var x = function(dd){ return Math.max(0, Math.min(100, daysBetween(min, dd) / span * 100)); };
+  var seg = function(cls, a, b){
+    var l = x(a), rr = x(b);
+    return rr > l ? '<span class="w ' + cls + '" style="left:' + l + '%;width:' + (rr - l) + '%"></span>' : '';
+  };
+  var nowX = x(today);
+
+  var html = head + '<div class="tl">';
+  rows.forEach(function(w){
+    var sub = w.raised ? t("s5.held.raised", { date: fmtDate(w.s) }) : t("st.raiseby", { date: fmtDate(w.r.raiseBy) });
+    html += '<span class="hlabel"><span class="k">' + esc(w.it.key || t("nokey")) + '</span>' +
+            '<span class="t">' + esc(w.it.team) + '</span><span class="hsum">' + sub + '</span></span>';
+    html += '<span class="tltrack">';
+    if (w.raised){
+      html += seg("a", w.s, w.a) + seg("b", w.a, w.b);
+      if (today > w.b) html += seg("c", w.b, today);
+    } else {
+      html += seg("plan", w.s, w.b);
+    }
+    html += '<span class="need" style="left:' + x(w.need) + '%" title="' + esc(fmtDate(w.need)) + '"></span>' +
+            '<span class="now" style="left:' + nowX + '%"></span></span>';
+  });
+  html += '<span></span><span class="tlaxis"><span class="first" style="left:0">' + fmtDate(min) + '</span>' +
+          (nowX > 10 && nowX < 90 ? '<span style="left:' + nowX + '%">' + t("fl5.tl.today") + '</span>' : '') +
+          '<span class="last" style="left:100%">' + fmtDate(max) + '</span></span></div>';
+  host.innerHTML = html;
+}
+
+/* ---------- dependency monitor ---------- */
+
+/* one row per request with a "raised on" date: open ones run to today, answered ones to the answer */
+function monitorRows(){
+  var today = todayMidnight(), out = [];
+  items.forEach(function(it, i){
+    if (!it.notified || !it.team) return;
+    if (it.state !== "waiting" && it.state !== "ready") return;
+    var ti = teamIndex(it.team);
+    var n = parseISO(it.notified);
+    if (ti < 0 || !n) return;
+    var done = it.state === "ready";
+    var end = done ? parseISO(it.resolved) : today;
+    if (!end) return;                        /* answered, but no date to measure against */
+    var d = teamDist(teams[ti]);
+    var p50 = Math.ceil(distQuantile(d, 0.5)), p85 = Math.ceil(distQuantile(d, 0.85));
+    var due50 = addDays(n, p50), due85 = addDays(n, p85);
+    var elapsed = Math.max(0, daysBetween(n, end));
+    var left50 = daysBetween(today, due50), left85 = daysBetween(today, due85);
+    out.push({ i: i, ti: ti, notified: n, end: end, elapsed: elapsed, p50: p50, p85: p85,
+               due50: due50, due85: due85, left50: left50, left85: left85, pct: distCdf(d, elapsed),
+               status: done ? "done" : left85 < 0 ? "broken" : left50 < 0 ? "late50" : "ontrack" });
+  });
+  return out;
+}
+function observedTimes(ti){
+  return monitorRows().filter(function(r){ return r.ti === ti && r.status === "done"; })
+                      .map(function(r){ return r.elapsed; });
+}
+
+var MON_TAG = { ontrack: "ready", late50: "wait", broken: "block", done: "done" };
+
+function renderMonitor(){
+  var sel = $("mon-filter"), cur = sel.value;
+  if (cur !== "" && !teams[+cur]) cur = "";
+  var opts = '<option value="">' + esc(t("mon.all")) + '</option>';
+  teams.forEach(function(tm, i){
+    if (!tm.name) return;
+    opts += '<option value="' + i + '"' + (String(i) === cur ? " selected" : "") + '>' + esc(tm.name) +
+            (tm.type === "competence" ? " · " + esc(t("s2.type.comp")) : "") + '</option>';
+  });
+  sel.innerHTML = opts;
+  sel.value = cur;
+
+  var all = monitorRows();
+  var rows = cur === "" ? all : all.filter(function(r){ return r.ti === +cur; });
+  var active = rows.filter(function(r){ return r.status !== "done"; });
+  var done = rows.filter(function(r){ return r.status === "done"; });
+  var count = function(s){ return active.filter(function(r){ return r.status === s; }).length; };
+  var med = done.length ? r1(percentile(done.map(function(r){ return r.elapsed; }), 0.5)) : null;
+  var dw = function(n){ return nw(n, "f.day"); };
+
+  $("mon-summary").innerHTML =
+    stat(active.length, t("mon.stat.active.k")) +
+    stat(count("ontrack"), t("mon.stat.ok.k")) +
+    stat(count("late50"), t("mon.stat.p50.k")) +
+    stat(count("broken"), t("mon.stat.broken.k")) +
+    stat(done.length, med === null ? t("mon.stat.done.k0") : t("mon.stat.done.k", { d: fmtN(med) }));
+
+  var rank = { broken: 0, late50: 1, ontrack: 2 };
+  active.sort(function(a, b){ return rank[a.status] - rank[b.status] || a.left85 - b.left85; });
+
+  var html = "";
+  if (!rows.length) html = '<p class="empty">' + t("mon.empty") + '</p>';
+  active.forEach(function(r){
+    var it = items[r.i];
+    var scale = Math.max(r.p85 * 1.3, r.elapsed + 1, 1);
+    var x = function(v){ return Math.max(0, Math.min(100, v / scale * 100)); };
+    var need = NEED[r.i];
+    var needOff = need ? daysBetween(r.notified, need) : null;
+
+    var p50txt = r.left50 > 0 ? t("mon.p50.in", { date: fmtDate(r.due50), d: r.left50, w: dw(r.left50) })
+               : r.left50 === 0 ? t("mon.p50.today", { date: fmtDate(r.due50) })
+               : t("mon.p50.past", { date: fmtDate(r.due50), d: -r.left50, w: dw(-r.left50) });
+    var p85txt = r.left85 > 0 ? t("mon.p85.in", { date: fmtDate(r.due85), d: r.left85, w: dw(r.left85) })
+               : r.left85 === 0 ? t("mon.p85.today", { date: fmtDate(r.due85) })
+               : t("mon.p85.past", { date: fmtDate(r.due85), d: -r.left85, w: dw(-r.left85) });
+    var needTxt = need ? t(r.due85 > need ? "mon.need.risk" : "mon.need", { date: fmtDate(need) }) : "";
+
+    html += '<div class="mon">' +
+      '<div><span class="k">' + esc(it.key || t("nokey")) + '</span>' + depTag(it.team, "ready") +
+        (it.summary ? '<span class="s">' + esc(it.summary) + '</span>' : '') + '</div>' +
+      '<div class="mbar"><i class="' + r.status + '" style="width:' + x(r.elapsed) + '%"></i>' +
+        '<b class="p50" style="left:' + x(r.p50) + '%"><span>P50</span></b>' +
+        '<b class="p85" style="left:' + x(r.p85) + '%"><span>P85</span></b>' +
+        (needOff !== null && needOff >= 0 && needOff <= scale ? '<span class="need" style="left:' + x(needOff) + '%"></span>' : '') +
+      '</div>' +
+      '<div class="mnums"><span class="tag ' + MON_TAG[r.status] + '">' + t("mon.st." + r.status) + '</span><br>' +
+        t("mon.raised", { date: fmtDate(r.notified), e: r.elapsed, w: dw(r.elapsed) }) + '<br>' +
+        p50txt + '<br>' + p85txt + '<br>' +
+        t("mon.pct", { p: pct(r.pct) }) +
+        (needTxt ? '<br>' + needTxt : '') + '<br>' +
+        '<button type="button" class="mini" data-answer="' + r.i + '">' + t("btn.answered") + '</button></div>' +
+    '</div>';
+  });
+  $("mon-list").innerHTML = html;
+
+  $("mon-legend").innerHTML = active.length ?
+    '<span><i style="border-color:var(--ink);background:var(--signal-soft)"></i>' + t("mon.lg.ontrack") + '</span>' +
+    '<span><i style="border-color:var(--ink);background:var(--signal)"></i>' + t("mon.lg.late50") + '</span>' +
+    '<span><i style="border-color:var(--ink);background:var(--ink)"></i>' + t("mon.lg.broken") + '</span>' +
+    '<span><i style="border-color:var(--ink);background:var(--ink);width:3px;border-radius:1px"></i>' + t("mon.lg.marks") + '</span>' +
+    '<span><i style="border-color:var(--ink-3);background:#fff;border-style:dashed;width:3px;border-radius:0"></i>' + t("mon.lg.need") + '</span>'
+    : "";
+
+  var dh = "";
+  if (done.length){
+    done.sort(function(a, b){ return b.end - a.end; });
+    dh = '<details><summary>' + t("mon.done.title") + ' (' + done.length + ')</summary><div class="tblwrap"><table style="margin-top:8px"><thead><tr>' +
+      '<th>' + t("mon.done.th.item") + '</th><th>' + t("mon.done.th.team") + '</th><th>' + t("mon.done.th.raised") + '</th>' +
+      '<th>' + t("mon.done.th.answered") + '</th><th>' + t("mon.done.th.took") + '</th><th>' + t("mon.done.th.vs") + '</th></tr></thead><tbody>';
+    done.forEach(function(r){
+      var it = items[r.i];
+      var v = r.elapsed <= r.p50 ? ["ready", "mon.v.p50"] : r.elapsed <= r.p85 ? ["wait", "mon.v.p85"] : ["block", "mon.v.broken"];
+      dh += '<tr><td><strong>' + esc(it.key || t("nokey")) + '</strong></td><td>' + esc(it.team) + '</td>' +
+        '<td class="mono">' + fmtDate(r.notified) + '</td><td class="mono">' + fmtDate(r.end) + '</td>' +
+        '<td class="mono">' + r.elapsed + ' ' + dw(r.elapsed) + '</td>' +
+        '<td><span class="tag ' + v[0] + '">' + t(v[1]) + '</span></td></tr>';
+    });
+    dh += '</tbody></table></div></details>';
+  }
+  $("mon-done").innerHTML = dh;
+
+  var ch = "";
+  var cal = teams.map(function(tm, i){ return { tm: tm, i: i, obs: observedTimes(i) }; })
+                 .filter(function(c){ return c.obs.length && (cur === "" || c.i === +cur); });
+  if (cal.length){
+    ch = '<h3 style="margin-bottom:6px">' + t("mon.cal.title") + '</h3>' +
+         '<p class="note" style="font-size:13px;margin-bottom:12px">' + t("mon.cal.note") + '</p>';
+    cal.forEach(function(c){
+      ch += '<div class="row" style="justify-content:space-between;padding:9px 0;border-top:1px solid var(--rule)">' +
+        '<span><strong style="font-size:13.5px">' + esc(c.tm.name) + '</strong> <span class="pts">' +
+        t("mon.cal.row", { n: c.obs.length, o50: fmtN(r1(percentile(c.obs, 0.5))), o85: fmtN(r1(percentile(c.obs, 0.85))),
+                           e50: fmtN(r1(teamQ(c.tm, 0.5))), e85: fmtN(r1(+c.tm.p85 || 0)) }) + '</span></span>' +
+        '<button type="button" class="mini" data-calib="' + c.i + '"' + (c.obs.length < 5 ? " disabled" : "") + '>' +
+        t("mon.cal.apply") + '</button></div>';
+    });
+  }
+  $("mon-calib").innerHTML = ch;
+}
 
 /* ---------- collapsible sections ---------- */
 
@@ -1990,13 +3187,17 @@ $("btn-collapse").addEventListener("click", function(){
 
 /* ---------- start ---------- */
 makeCollapsible();
-applyLang();
 (function seedDates(){
   var d = todayMidnight();
   $("pl-start").value = toISO(d);
   $("pl-date").value = toISO(workingAdd(d, 30));
+  $("f-start").value = toISO(d);
 })();
-loadDemo();
+setMode(MODE);
+var urlMode = /[?&]mode=(flow|sprint)/.exec(location.search);
+if (!loadLocal()) loadDemo();
+if (urlMode) setMode(urlMode[1]);   /* an explicit ?mode= wins over the saved one */
+applyLang();
 renderTeams();
 renderTable();
 runForecast();
