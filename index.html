@@ -318,7 +318,7 @@ td input:disabled,td select:disabled{background:var(--paper);color:var(--ink-3);
     <div style="display:flex;align-items:center;gap:10px;margin-left:auto">
     <div class="modeswitch" role="group" data-i18n-aria="mode.aria">
       <button type="button" data-setmode="sprint" aria-pressed="true" data-i18n="mode.sprint">Sprints</button>
-      <button type="button" data-setmode="flow" aria-pressed="false" data-i18n="mode.flow">Flow</button>
+      <button type="button" data-setmode="flow" aria-pressed="false" data-i18n="mode.flow">Flow/Kanban</button>
     </div>
     <button type="button" id="btn-collapse" class="ghost" style="padding:5px 14px;font-size:12px"></button>
     <div class="langswitch" role="group" aria-label="Language">
@@ -341,8 +341,16 @@ td input:disabled,td select:disabled{background:var(--paper);color:var(--ink-3);
   <div class="panel">
     <div class="grid-params">
       <label style="grid-column:1/-1" data-mode="flow">
-        <span class="lab"><span data-i18n="f1.tp"></span> <em data-i18n="f1.tp.em"></em></span>
+        <span class="lab"><span id="f-tp-lab" data-i18n="f1.tp.day"></span> <em id="f-tp-em" data-i18n="f1.tp.em.day"></em></span>
         <textarea id="f-throughput" rows="4" spellcheck="false">1, 0, 2, 1, 0, 1, 3, 0, 1, 2, 1, 0, 0, 2, 1, 1, 0, 2, 1, 1, 0, 3, 1, 0, 1, 2, 0, 1, 1, 2</textarea>
+      </label>
+      <label data-mode="flow">
+        <span class="lab"><span data-i18n="f1.unit"></span> <em data-i18n="f1.unit.em"></em></span>
+        <select id="f-tpunit">
+          <option value="day" data-i18n="f1.unit.day"></option>
+          <option value="week" data-i18n="f1.unit.week"></option>
+          <option value="2week" data-i18n="f1.unit.2week"></option>
+        </select>
       </label>
       <label data-mode="flow">
         <span class="lab"><span data-i18n="f1.wip"></span> <em data-i18n="f1.wip.em"></em></span>
@@ -416,6 +424,9 @@ S-23: 8, 5, 3</textarea>
         <span data-i18n="f1.cap.week"></span>
         <span class="v mono num50" id="fcap-w50">—</span>
         <span class="v mono num85" id="fcap-w85">—</span>
+        <span data-i18n="f1.cap.2week"></span>
+        <span class="v mono num50" id="fcap-b50">—</span>
+        <span class="v mono num85" id="fcap-b85">—</span>
       </div>
       <div class="captable" role="table" data-mode="sprint">
         <span class="ch" data-i18n="s1.cap.title"></span>
@@ -677,18 +688,22 @@ var STR = {
     "hdr.title": "Cross-team dependency forecast",
     "hdr.sub": "Feed it what your team actually finished each sprint and a backlog labelled with the teams you depend on. It simulates the next few sprints against your measured discovery rate and each team's 85th-percentile response time, then shows where the work is likely to land — and how much capacity to hold back for the dependencies nobody has spotted yet.",
 
-    "hdr.sub.flow": "No sprints? Feed it how many items your team finishes per day and a backlog labelled with the teams and competences you depend on. It forecasts when each item is likely to be pulled, gives the date each dependency has to be raised so the answer is back before the work starts, and keeps a clock on every request already raised — time elapsed, time left to P50 and P85, and which dependencies are broken.",
-    "mode.sprint": "Sprints", "mode.flow": "Flow", "mode.aria": "Planning approach",
+    "hdr.sub.flow": "No sprints? Feed it how many items your team finishes per day and a backlog labelled with the teams and competences you depend on. It forecasts when each item is likely to be pulled, gives the date each dependency has to be raised so the answer is back before the work starts, and keeps a clock on every request already raised — time elapsed, time left to P50 and P85, and which dependencies are critical.",
+    "mode.sprint": "Sprints", "mode.flow": "Flow/Kanban", "mode.aria": "Planning approach",
 
     "f1.title": "Flow history",
-    "f1.hint": "Items finished per day — no sprints needed",
-    "f1.tp": "Daily throughput", "f1.tp.em": "items finished each day, oldest first — include the zeros",
+    "f1.hint": "Items finished per day, week or two weeks — no sprints needed",
+    "f1.tp.day": "Daily throughput", "f1.tp.em.day": "items finished each day, oldest first — include the zeros",
+    "f1.tp.week": "Weekly throughput", "f1.tp.em.week": "items finished each week, oldest first — include the zeros",
+    "f1.tp.2week": "Two-week throughput", "f1.tp.em.2week": "items finished every two weeks, oldest first — include the zeros",
+    "f1.unit": "Throughput unit", "f1.unit.em": "what one number above covers",
+    "f1.unit.day": "Per day", "f1.unit.week": "Per week", "f1.unit.2week": "Per 2 weeks",
     "f1.wip": "WIP limit", "f1.wip.em": "items in progress at once",
     "f1.inprog": "In progress now", "f1.inprog.em": "already started, ahead of the backlog",
     "f1.start": "Forecast from",
     "f1.conf": "Confidence target",
-    "f1.cap.title": "Throughput", "f1.cap.day": "Items per day", "f1.cap.week": "Items per week",
-    "f1.note": "Each simulated day replays one real day drawn at random from this history, so slow days and bursts both stay possible. Backlog items are pulled in priority order whenever a WIP slot frees up: free slots are filled today, then one new item for every item finished. Points are ignored in this mode — a flow forecast counts items. Days follow the setting in the next section: with working days, list only working days; with calendar days, include the weekends as zeros.",
+    "f1.cap.title": "Throughput", "f1.cap.day": "Items per day", "f1.cap.week": "Items per week", "f1.cap.2week": "Items per 2 weeks",
+    "f1.note": "Each simulated period (a day, a week or two weeks, as set above) replays one real period drawn at random from this history, so slow stretches and bursts both stay possible; within a weekly or two-week period the items finish on random days. Backlog items are pulled in priority order whenever a WIP slot frees up: free slots are filled today, then one new item for every item finished. Points are ignored in this mode — a flow forecast counts items. Days follow the setting in the next section: a week is 5 working days or 7 calendar days; with daily numbers and working days list only working days, with calendar days include the weekends as zeros.",
 
     "s1.title": "Delivery history",
     "s1.hint": "One sprint per line — the size of every item completed",
@@ -709,7 +724,7 @@ var STR = {
     "s1.cap.safe": "85% confidence",
     "s1.cap.items": "Items completed",
     "s1.cap.pts": "Points completed",
-    "s1.cap.note": "Read the right-hand column as a floor, not a ceiling: 85% of your recorded sprints delivered at least that much. It is the 15th percentile of the distribution — the opposite end from a team's P85 response time, where 85% of waits come back <em>under</em> the number. Both are the pessimistic answer, because throughput hurts you when it is low and a wait hurts you when it is high. The plan below uses this column, at whatever confidence you set there.",
+    "s1.cap.note": "Read the right-hand column as a minimum baseline, not an optimistic forecast: 85% of your recorded sprints delivered at least that much. It is the 15th percentile of the distribution — the opposite end from a team's P85 response time, where 85% of waits come back <em>under</em> the number. Both are the pessimistic answer, because throughput hurts you when it is low and a wait hurts you when it is high. The plan below uses this column, at whatever confidence you set there.",
     "s1.stat.size": "Median item size",
     "s1.stat.deps": "Items waiting on another team",
     "s1.stat.checked": "Backlog checked for dependencies",
@@ -726,7 +741,7 @@ var STR = {
     "s2.dc.work": "Working days (Mon–Fri)", "s2.dc.cal": "Calendar days",
     "s2.p50bad": "P50 must be below P85 — ignored, P85 alone is used",
     "s2.p50auto": "Leave blank to derive it from P85",
-    "s2.load.mon": "{a} raised · {b} broken",
+    "s2.load.mon": "{a} raised · {b} critical",
     "s2.empty": "No teams yet. Add the teams and competences this one waits on.",
     "s2.within": "within 1 sprint",
     "s2.note": "A <strong>competence</strong> is a skill you have to borrow rather than a team you hand work to — a DBA, legal review, an accessibility specialist. Both are planned the same way. The 85th percentile is the number you commit against: 85% of requests come back within it. The 50th percentile is the typical answer and the point where a request starts to need chasing. Give both and waits are drawn from a curve through both points; give only P85 and P50 is derived from it. A P85 longer than your sprint cannot be absorbed inside a sprint — those items are flagged on the board.",
@@ -832,7 +847,7 @@ var STR = {
     "fl4.stat.done.k": "whole backlog done · P50",
     "fl4.stat.doneC.k": "whole backlog done · {p} confidence",
     "fl4.stat.deps": "{n} {w}", "fl4.stat.deps.k": "waiting on other teams · {m} not raised yet",
-    "fl4.stat.broken.k": "broken — past P85, still open",
+    "fl4.stat.broken.k": "critical — past P85, still open",
     "fl4.stat.unchecked.k": "not checked for dependencies",
     "fl4.note": "“Pulled · earliest” is the early end of the forecast: at your confidence target the team reaches the item no sooner than this date, which makes it the deadline for having its dependency answered. “Done” dates come from the same simulation. A blocked item does not stall the flow model — it shows up as a risk in the right-hand column instead, which is the cue to raise earlier or reorder.",
 
@@ -868,7 +883,7 @@ var STR = {
     "mon.stat.active.k": "raised, waiting for an answer",
     "mon.stat.ok.k": "on track — before P50",
     "mon.stat.p50.k": "past P50 — follow up",
-    "mon.stat.broken.k": "broken — past P85",
+    "mon.stat.broken.k": "critical — past P85",
     "mon.stat.done.k": "answered · median {d}d",
     "mon.stat.done.k0": "answered",
     "mon.empty": "No raised dependencies yet. Set a “Raised on” date in the backlog — or press “Mark raised today” on a card — to start the clock.",
@@ -882,23 +897,23 @@ var STR = {
     "mon.pct": "{p} of requests here are answered faster",
     "mon.need": "needed by {date}",
     "mon.need.risk": "needed by {date} · <strong>P85 lands after it</strong>",
-    "mon.st.ontrack": "on track", "mon.st.late50": "past P50", "mon.st.broken": "broken", "mon.st.done": "answered",
+    "mon.st.ontrack": "on track", "mon.st.late50": "past P50", "mon.st.broken": "critical", "mon.st.done": "answered",
     "mon.lg.ontrack": "elapsed, before P50", "mon.lg.late50": "elapsed, past P50", "mon.lg.broken": "elapsed, past P85",
     "mon.lg.marks": "P50 / P85", "mon.lg.need": "needed by",
     "mon.done.title": "Answered requests",
     "mon.done.th.item": "Item", "mon.done.th.team": "Depends on", "mon.done.th.raised": "Raised",
     "mon.done.th.answered": "Answered", "mon.done.th.took": "Took", "mon.done.th.vs": "Against forecast",
-    "mon.v.p50": "within P50", "mon.v.p85": "within P85", "mon.v.broken": "beyond P85 — broken",
+    "mon.v.p50": "within P50", "mon.v.p85": "within P85", "mon.v.broken": "beyond P85 — critical",
     "mon.cal.title": "Calibration from answered requests",
     "mon.cal.note": "What the answered requests say about each team, next to what you entered. Once a team has five or more answers you can adopt the observed figures.",
     "mon.cal.row": "{n} answered · observed P50 {o50}d / P85 {o85}d · entered P50 {e50}d / P85 {e85}d",
     "mon.cal.apply": "Use observed",
-    "mon.note": "Elapsed time runs from the “Raised on” date to today, or to the answer. P50 and P85 are the response times you entered for that team: half of requests come back by P50, 85% by P85. Past P50 is the moment to follow up. Past P85 the dependency is <strong>broken</strong>: it is now slower than 85% of requests, and nothing in the forecast should rely on it arriving on the usual curve.",
+    "mon.note": "Elapsed time runs from the “Raised on” date to today, or to the answer. P50 and P85 are the response times you entered for that team: half of requests come back by P50, 85% by P85. Past P50 is the moment to follow up. Past P85 the dependency is <strong>critical</strong>: it is now slower than 85% of requests, and nothing in the forecast should rely on it arriving on the usual curve.",
 
-    "fm.p1": "Flow mode has no timebox. Each run walks forward one day at a time; every simulated day replays one real day from your throughput history. The first free WIP slots are filled today, and after that each finished item lets the next backlog item in, in priority order. The day the k-th finish happens across thousands of runs gives a distribution for when each item is pulled and when it is done — the P50 and the dates at your confidence target are read straight from it.",
+    "fm.p1": "Flow/Kanban mode has no timebox. Each run walks forward one period at a time — a day, a week or two weeks, matching your throughput unit — and every simulated period replays one real period from your throughput history, spreading its finishes over its days. The first free WIP slots are filled today, and after that each finished item lets the next backlog item in, in priority order. The day the k-th finish happens across thousands of runs gives a distribution for when each item is pulled and when it is done — the P50 and the dates at your confidence target are read straight from it.",
     "fm.p2": "Raising in advance works backwards from that. For each known dependency that has not been raised, raise-by = earliest likely pull date − response time at your confidence target. For an unchecked item, check-by = earliest likely pull date − the average response time of the teams you depend on, so that a dependency found during the check can still be raised in time. For a request already raised, the remaining wait is compared against the pull date: answer at P50 later than the P50 pull means it will block; answer at your confidence target later than the earliest pull means it is at risk.",
-    "mm.p1": "Response times. Each team or competence has a P85 and, optionally, a P50. With both, waits are drawn from a lognormal distribution that passes through both points; with only the P85 they come from an exponential fitted to it (mean = P85 ÷ 1.897, so P50 ≈ 0.37 × P85). For a request already raised, the remaining wait is drawn on condition that it has not come back yet — a request ten days old on a team with a P50 of five is expected to take longer still, not to start from scratch. Once a request is past P85 it is treated as broken and the forecast assumes a fresh wait from today.",
-    "mm.p2": "The monitor is the operational side of the same numbers: the clock starts on the “Raised on” date, P50 is when to chase, P85 is when the dependency is broken. Answered requests feed a calibration table, so the P50 and P85 you plan with drift towards what each team actually does.",
+    "mm.p1": "Response times. Each team or competence has a P85 and, optionally, a P50. With both, waits are drawn from a lognormal distribution that passes through both points; with only the P85 they come from an exponential fitted to it (mean = P85 ÷ 1.897, so P50 ≈ 0.37 × P85). For a request already raised, the remaining wait is drawn on condition that it has not come back yet — a request ten days old on a team with a P50 of five is expected to take longer still, not to start from scratch. Once a request is past P85 it is treated as critical and the forecast assumes a fresh wait from today.",
+    "mm.p2": "The monitor is the operational side of the same numbers: the clock starts on the “Raised on” date, P50 is when to chase, P85 is when the dependency is critical. Answered requests feed a calibration table, so the P50 and P85 you plan with drift towards what each team actually does.",
 
     "ui.toggle": "Show or hide this section",
     "ui.collapseAll": "Collapse all", "ui.expandAll": "Expand all",
@@ -937,18 +952,22 @@ var STR = {
     "hdr.title": "Prognoza zależności międzyzespołowych",
     "hdr.sub": "Podaj, co zespół faktycznie ukończył w kolejnych sprintach, oraz backlog z oznaczonymi zespołami, od których zależycie. Narzędzie symuluje kilka najbliższych sprintów na podstawie zmierzonego odsetka późnych wykryć i 85. percentyla czasu odpowiedzi każdego zespołu, a następnie pokazuje, gdzie praca prawdopodobnie wyląduje — i ile przepustowości zostawić na zależności, których nikt jeszcze nie zauważył.",
 
-    "hdr.sub.flow": "Bez sprintów? Podaj, ile elementów zespół kończy dziennie, oraz backlog z oznaczonymi zespołami i kompetencjami, od których zależycie. Narzędzie prognozuje, kiedy każdy element prawdopodobnie zostanie pobrany, podaje datę, do której trzeba zgłosić każdą zależność, by odpowiedź wróciła przed rozpoczęciem pracy, i mierzy czas każdego już zgłoszonego żądania — ile upłynęło, ile zostało do P50 i P85 oraz które zależności są zerwane.",
-    "mode.sprint": "Sprinty", "mode.flow": "Przepływ", "mode.aria": "Podejście do planowania",
+    "hdr.sub.flow": "Bez sprintów? Podaj, ile elementów zespół kończy dziennie, oraz backlog z oznaczonymi zespołami i kompetencjami, od których zależycie. Narzędzie prognozuje, kiedy każdy element prawdopodobnie zostanie pobrany, podaje datę, do której trzeba zgłosić każdą zależność, by odpowiedź wróciła przed rozpoczęciem pracy, i mierzy czas każdego już zgłoszonego żądania — ile upłynęło, ile zostało do P50 i P85 oraz które zależności są krytyczne.",
+    "mode.sprint": "Sprinty", "mode.flow": "Flow/Kanban", "mode.aria": "Podejście do planowania",
 
     "f1.title": "Historia przepływu",
-    "f1.hint": "Elementy ukończone dziennie — bez sprintów",
-    "f1.tp": "Dzienna przepustowość", "f1.tp.em": "elementy ukończone każdego dnia, od najstarszego — razem z zerami",
+    "f1.hint": "Elementy ukończone dziennie, tygodniowo lub co 2 tygodnie — bez sprintów",
+    "f1.tp.day": "Dzienna przepustowość", "f1.tp.em.day": "elementy ukończone każdego dnia, od najstarszego — razem z zerami",
+    "f1.tp.week": "Tygodniowa przepustowość", "f1.tp.em.week": "elementy ukończone w każdym tygodniu, od najstarszego — razem z zerami",
+    "f1.tp.2week": "Dwutygodniowa przepustowość", "f1.tp.em.2week": "elementy ukończone w każdych dwóch tygodniach, od najstarszego — razem z zerami",
+    "f1.unit": "Jednostka przepustowości", "f1.unit.em": "okres, którego dotyczy jedna liczba powyżej",
+    "f1.unit.day": "Dziennie", "f1.unit.week": "Tygodniowo", "f1.unit.2week": "Co 2 tygodnie",
     "f1.wip": "Limit WIP", "f1.wip.em": "elementy jednocześnie w toku",
     "f1.inprog": "Teraz w toku", "f1.inprog.em": "już rozpoczęte, przed backlogiem",
     "f1.start": "Prognoza od",
     "f1.conf": "Docelowa pewność",
-    "f1.cap.title": "Przepustowość", "f1.cap.day": "Elementy na dzień", "f1.cap.week": "Elementy na tydzień",
-    "f1.note": "Każdy symulowany dzień odtwarza jeden prawdziwy dzień wylosowany z tej historii, więc zarówno wolne dni, jak i zrywy pozostają możliwe. Elementy backlogu są pobierane w kolejności priorytetów, gdy tylko zwolni się miejsce w limicie WIP: wolne miejsca są zajmowane dziś, a potem jeden nowy element za każdy ukończony. W tym trybie punkty są pomijane — prognoza przepływu liczy elementy. Dni liczone są zgodnie z ustawieniem w następnej sekcji: przy dniach roboczych podaj tylko dni robocze, przy kalendarzowych wpisz weekendy jako zera.",
+    "f1.cap.title": "Przepustowość", "f1.cap.day": "Elementy na dzień", "f1.cap.week": "Elementy na tydzień", "f1.cap.2week": "Elementy na 2 tygodnie",
+    "f1.note": "Każdy symulowany okres (dzień, tydzień lub dwa tygodnie, zgodnie z ustawieniem powyżej) odtwarza jeden prawdziwy okres wylosowany z tej historii, więc zarówno wolniejsze okresy, jak i zrywy pozostają możliwe; w okresie tygodniowym lub dwutygodniowym elementy kończą się w losowe dni. Elementy backlogu są pobierane w kolejności priorytetów, gdy tylko zwolni się miejsce w limicie WIP: wolne miejsca są zajmowane dziś, a potem jeden nowy element za każdy ukończony. W tym trybie punkty są pomijane — prognoza przepływu liczy elementy. Dni liczone są zgodnie z ustawieniem w następnej sekcji: tydzień to 5 dni roboczych albo 7 kalendarzowych; przy danych dziennych i dniach roboczych podaj tylko dni robocze, przy kalendarzowych wpisz weekendy jako zera.",
 
     "s1.title": "Historia dostarczania",
     "s1.hint": "Jeden sprint w wierszu — rozmiar każdego ukończonego elementu",
@@ -969,7 +988,7 @@ var STR = {
     "s1.cap.safe": "Przy 85% pewności",
     "s1.cap.items": "Ukończone elementy",
     "s1.cap.pts": "Ukończone punkty",
-    "s1.cap.note": "Prawą kolumnę czytaj jako podłogę, nie sufit: 85% waszych zapisanych sprintów dostarczyło co najmniej tyle. To 15. percentyl rozkładu — przeciwny koniec niż P85 czasu odpowiedzi zespołu, gdzie 85% oczekiwań wraca <em>poniżej</em> podanej liczby. Obie wartości są pesymistyczne, bo przepustowość szkodzi, gdy jest niska, a oczekiwanie — gdy jest wysokie. Plan poniżej korzysta z tej kolumny, przy ustawionym tam poziomie pewności.",
+    "s1.cap.note": "Prawą kolumnę czytaj jako bazę minimum, nie prognozę optymistyczną: 85% waszych zapisanych sprintów dostarczyło co najmniej tyle. To 15. percentyl rozkładu — przeciwny koniec niż P85 czasu odpowiedzi zespołu, gdzie 85% oczekiwań wraca <em>poniżej</em> podanej liczby. Obie wartości są pesymistyczne, bo przepustowość szkodzi, gdy jest niska, a oczekiwanie — gdy jest wysokie. Plan poniżej korzysta z tej kolumny, przy ustawionym tam poziomie pewności.",
     "s1.stat.size": "Mediana rozmiaru elementu",
     "s1.stat.deps": "Elementy czekające na inny zespół",
     "s1.stat.checked": "Backlog sprawdzony pod kątem zależności",
@@ -986,7 +1005,7 @@ var STR = {
     "s2.dc.work": "Dniach roboczych (pon.–pt.)", "s2.dc.cal": "Dniach kalendarzowych",
     "s2.p50bad": "P50 musi być mniejsze niż P85 — pominięte, używane jest samo P85",
     "s2.p50auto": "Zostaw puste, aby wyliczyć z P85",
-    "s2.load.mon": "{a} zgłoszone · {b} zerwane",
+    "s2.load.mon": "{a} zgłoszone · {b} krytyczne",
     "s2.empty": "Brak zespołów. Dodaj zespoły i kompetencje, na które czekacie.",
     "s2.within": "mieści się w 1 sprincie",
     "s2.note": "<strong>Kompetencja</strong> to umiejętność, którą trzeba pożyczyć, a nie zespół, któremu przekazuje się pracę — DBA, przegląd prawny, specjalista od dostępności. Obie planuje się tak samo. 85. percentyl to liczba, na którą się umawiacie: 85% zgłoszeń wraca w tym czasie. 50. percentyl to typowa odpowiedź i moment, od którego zgłoszenie trzeba zacząć monitować. Podaj obie wartości, a oczekiwania będą losowane z krzywej przechodzącej przez oba punkty; podaj tylko P85, a P50 zostanie z niego wyliczone. P85 dłuższego niż sprint nie da się zmieścić w jednym sprincie — takie elementy są oznaczone na tablicy.",
@@ -1092,7 +1111,7 @@ var STR = {
     "fl4.stat.done.k": "cały backlog gotowy · P50",
     "fl4.stat.doneC.k": "cały backlog gotowy · {p} pewności",
     "fl4.stat.deps": "{n} {w}", "fl4.stat.deps.k": "czeka na inne zespoły · {m} jeszcze niezgłoszonych",
-    "fl4.stat.broken.k": "zerwane — po P85, wciąż otwarte",
+    "fl4.stat.broken.k": "krytyczne — po P85, wciąż otwarte",
     "fl4.stat.unchecked.k": "niesprawdzonych pod kątem zależności",
     "fl4.note": "„Pobrany · najwcześniej” to wczesny koniec prognozy: przy zadanej pewności zespół dojdzie do elementu nie wcześniej niż tego dnia, więc to termin, do którego odpowiedź na zależność musi wrócić. Daty „Gotowy” pochodzą z tej samej symulacji. Zablokowany element nie zatrzymuje modelu przepływu — pojawia się jako ryzyko w prawej kolumnie, co jest sygnałem, by zgłosić wcześniej albo zmienić kolejność.",
 
@@ -1128,7 +1147,7 @@ var STR = {
     "mon.stat.active.k": "zgłoszone, czekają na odpowiedź",
     "mon.stat.ok.k": "zgodnie z planem — przed P50",
     "mon.stat.p50.k": "po P50 — przypomnij się",
-    "mon.stat.broken.k": "zerwane — po P85",
+    "mon.stat.broken.k": "krytyczne — po P85",
     "mon.stat.done.k": "z odpowiedzią · mediana {d} dni",
     "mon.stat.done.k0": "z odpowiedzią",
     "mon.empty": "Brak wysłanych zgłoszeń. Ustaw datę „Zgłoszono” w backlogu — albo kliknij „Oznacz jako zgłoszone dziś” na karcie — aby uruchomić zegar.",
@@ -1142,23 +1161,23 @@ var STR = {
     "mon.pct": "{p} zgłoszeń tutaj dostaje odpowiedź szybciej",
     "mon.need": "potrzebne do {date}",
     "mon.need.risk": "potrzebne do {date} · <strong>P85 wypada później</strong>",
-    "mon.st.ontrack": "zgodnie z planem", "mon.st.late50": "po P50", "mon.st.broken": "zerwana", "mon.st.done": "z odpowiedzią",
+    "mon.st.ontrack": "zgodnie z planem", "mon.st.late50": "po P50", "mon.st.broken": "krytyczna", "mon.st.done": "z odpowiedzią",
     "mon.lg.ontrack": "upłynęło, przed P50", "mon.lg.late50": "upłynęło, po P50", "mon.lg.broken": "upłynęło, po P85",
     "mon.lg.marks": "P50 / P85", "mon.lg.need": "potrzebne do",
     "mon.done.title": "Zgłoszenia z odpowiedzią",
     "mon.done.th.item": "Element", "mon.done.th.team": "Zależy od", "mon.done.th.raised": "Zgłoszono",
     "mon.done.th.answered": "Odpowiedziano", "mon.done.th.took": "Trwało", "mon.done.th.vs": "Względem prognozy",
-    "mon.v.p50": "w P50", "mon.v.p85": "w P85", "mon.v.broken": "po P85 — zerwana",
+    "mon.v.p50": "w P50", "mon.v.p85": "w P85", "mon.v.broken": "po P85 — krytyczna",
     "mon.cal.title": "Kalibracja na podstawie odpowiedzi",
     "mon.cal.note": "Co mówią zgłoszenia z odpowiedzią o każdym zespole, obok wartości, które wprowadziłeś. Gdy zespół ma pięć lub więcej odpowiedzi, możesz przyjąć zaobserwowane wartości.",
     "mon.cal.row": "{n} odpowiedzi · zaobserwowane P50 {o50} dni / P85 {o85} dni · wprowadzone P50 {e50} dni / P85 {e85} dni",
     "mon.cal.apply": "Użyj zaobserwowanych",
-    "mon.note": "Czas liczony jest od daty „Zgłoszono” do dziś albo do odpowiedzi. P50 i P85 to czasy odpowiedzi wprowadzone dla zespołu: połowa zgłoszeń wraca do P50, 85% do P85. Po P50 warto się przypomnieć. Po P85 zależność jest <strong>zerwana</strong>: jest już wolniejsza niż 85% zgłoszeń i nic w prognozie nie powinno zakładać, że przyjdzie według zwykłej krzywej.",
+    "mon.note": "Czas liczony jest od daty „Zgłoszono” do dziś albo do odpowiedzi. P50 i P85 to czasy odpowiedzi wprowadzone dla zespołu: połowa zgłoszeń wraca do P50, 85% do P85. Po P50 warto się przypomnieć. Po P85 zależność jest <strong>krytyczna</strong>: jest już wolniejsza niż 85% zgłoszeń i nic w prognozie nie powinno zakładać, że przyjdzie według zwykłej krzywej.",
 
-    "fm.p1": "Tryb przepływu nie ma timeboxu. Każdy przebieg idzie dzień po dniu; każdy symulowany dzień odtwarza jeden prawdziwy dzień z historii przepustowości. Pierwsze wolne miejsca w limicie WIP są zajmowane dziś, a potem każdy ukończony element wpuszcza kolejny element backlogu, w kolejności priorytetów. Dzień, w którym następuje k-te ukończenie, w tysiącach przebiegów daje rozkład momentu pobrania i ukończenia każdego elementu — P50 i daty przy zadanej pewności są odczytywane wprost z niego.",
+    "fm.p1": "Tryb Flow/Kanban nie ma timeboxu. Każdy przebieg idzie okres po okresie — dzień, tydzień lub dwa tygodnie, zgodnie z jednostką przepustowości — a każdy symulowany okres odtwarza jeden prawdziwy okres z historii przepustowości, rozkładając ukończenia na jego dni. Pierwsze wolne miejsca w limicie WIP są zajmowane dziś, a potem każdy ukończony element wpuszcza kolejny element backlogu, w kolejności priorytetów. Dzień, w którym następuje k-te ukończenie, w tysiącach przebiegów daje rozkład momentu pobrania i ukończenia każdego elementu — P50 i daty przy zadanej pewności są odczytywane wprost z niego.",
     "fm.p2": "Zgłaszanie z wyprzedzeniem liczy się od tego wstecz. Dla każdej znanej, niezgłoszonej zależności termin zgłoszenia = najwcześniejsza prawdopodobna data pobrania − czas odpowiedzi przy zadanej pewności. Dla niesprawdzonego elementu termin sprawdzenia = najwcześniejsza prawdopodobna data pobrania − średni czas odpowiedzi zespołów, od których zależycie, tak aby zależność znalezioną przy sprawdzaniu dało się jeszcze zgłosić na czas. Dla zgłoszenia już wysłanego pozostały czas oczekiwania porównywany jest z datą pobrania: odpowiedź na P50 później niż pobranie na P50 oznacza blokadę; odpowiedź przy zadanej pewności później niż najwcześniejsze pobranie oznacza ryzyko.",
-    "mm.p1": "Czasy odpowiedzi. Każdy zespół lub kompetencja ma P85 i opcjonalnie P50. Przy obu wartościach oczekiwania losowane są z rozkładu logarytmicznie normalnego przechodzącego przez oba punkty; przy samym P85 — z rozkładu wykładniczego dopasowanego do niego (średnia = P85 ÷ 1,897, czyli P50 ≈ 0,37 × P85). Dla zgłoszenia już wysłanego pozostały czas losowany jest pod warunkiem, że odpowiedź jeszcze nie przyszła — zgłoszenie sprzed dziesięciu dni do zespołu z P50 równym pięć powinno potrwać jeszcze dłużej, a nie zaczynać od zera. Zgłoszenie po P85 jest traktowane jako zerwane, a prognoza zakłada nowe oczekiwanie liczone od dziś.",
-    "mm.p2": "Monitor to operacyjna strona tych samych liczb: zegar rusza w dniu „Zgłoszono”, P50 to moment, by się przypomnieć, P85 — moment, w którym zależność jest zerwana. Zgłoszenia z odpowiedzią zasilają tabelę kalibracji, dzięki czemu P50 i P85, na których planujecie, zbliżają się do tego, jak zespoły faktycznie działają.",
+    "mm.p1": "Czasy odpowiedzi. Każdy zespół lub kompetencja ma P85 i opcjonalnie P50. Przy obu wartościach oczekiwania losowane są z rozkładu logarytmicznie normalnego przechodzącego przez oba punkty; przy samym P85 — z rozkładu wykładniczego dopasowanego do niego (średnia = P85 ÷ 1,897, czyli P50 ≈ 0,37 × P85). Dla zgłoszenia już wysłanego pozostały czas losowany jest pod warunkiem, że odpowiedź jeszcze nie przyszła — zgłoszenie sprzed dziesięciu dni do zespołu z P50 równym pięć powinno potrwać jeszcze dłużej, a nie zaczynać od zera. Zgłoszenie po P85 jest traktowane jako krytyczne, a prognoza zakłada nowe oczekiwanie liczone od dziś.",
+    "mm.p2": "Monitor to operacyjna strona tych samych liczb: zegar rusza w dniu „Zgłoszono”, P50 to moment, by się przypomnieć, P85 — moment, w którym zależność jest krytyczna. Zgłoszenia z odpowiedzią zasilają tabelę kalibracji, dzięki czemu P50 i P85, na których planujecie, zbliżają się do tego, jak zespoły faktycznie działają.",
 
     "ui.toggle": "Pokaż lub ukryj tę sekcję",
     "ui.collapseAll": "Zwiń wszystko", "ui.expandAll": "Rozwiń wszystko",
@@ -1902,17 +1921,26 @@ function updateStats(){
   $("cap-p85").textContent = fmtN(r1(percentile(pts, 0.15)));
   $("s-size").textContent = fmtN(r1(percentile(sizes, 0.5)));
   var fp = readFlowParams();
-  var tp = fp.tp;
-  $("fcap-d50").textContent = fmtN(r1(percentile(tp, 0.5)));
-  $("fcap-d85").textContent = fmtN(r1(percentile(tp, 0.15)));
-  var wk = dayMode() === "cal" ? 7 : 5, weeks = [];
-  for (var w = 0; w < 2000; w++){
-    var sum = 0;
-    for (var dd = 0; dd < wk; dd++) sum += tp[Math.floor(Math.random() * tp.length)];
-    weeks.push(sum);
+  var tp = fp.tp, wk = weekLen();
+  /* totals over D days, built from periods of fp.period days: whole periods are summed, a part of one is scaled */
+  function totals(D){
+    if (D < fp.period) return tp.map(function(v){ return v * D / fp.period; });
+    var k = Math.round(D / fp.period), out = [];
+    if (k === 1) return tp.slice();
+    for (var w = 0; w < 2000; w++){
+      var sum = 0;
+      for (var dd = 0; dd < k; dd++) sum += tp[Math.floor(Math.random() * tp.length)];
+      out.push(sum);
+    }
+    return out;
   }
+  var days = totals(1), weeks = totals(wk), twoWeeks = totals(2 * wk);
+  $("fcap-d50").textContent = fmtN(r1(percentile(days, 0.5)));
+  $("fcap-d85").textContent = fmtN(r1(percentile(days, 0.15)));
   $("fcap-w50").textContent = fmtN(r1(percentile(weeks, 0.5)));
   $("fcap-w85").textContent = fmtN(Math.floor(percentile(weeks, 0.15)));
+  $("fcap-b50").textContent = fmtN(r1(percentile(twoWeeks, 0.5)));
+  $("fcap-b85").textContent = fmtN(Math.floor(percentile(twoWeeks, 0.15)));
   $("s-deps").textContent = items.filter(function(i){ return i.state === "waiting"; }).length + " / " + items.length;
   $("s-checked").textContent = items.filter(function(i){ return !carriesRisk(i); }).length + " / " + items.length;
 }
@@ -2434,6 +2462,7 @@ function getSetup(){
       language: LANG,
       flow: {
         throughput: $("f-throughput").value,
+        unit: tpUnit(),
         wip: +$("f-wip").value,
         inProgress: +$("f-inprog").value,
         confidence: +$("f-conf").value
@@ -2458,6 +2487,8 @@ function applySetup(d, withLanguage){
     $("p-daycount").value = pr.dayCount === "cal" ? "cal" : "work";
     if (pr.flow){
       if (pr.flow.throughput) $("f-throughput").value = pr.flow.throughput;
+      $("f-tpunit").value = pr.flow.unit === "week" || pr.flow.unit === "2week" ? pr.flow.unit : "day";
+      syncTpUnit();
       if (pr.flow.wip) $("f-wip").value = pr.flow.wip;
       if (pr.flow.inProgress !== undefined) $("f-inprog").value = pr.flow.inProgress;
       if (pr.flow.confidence) $("f-conf").value = pr.flow.confidence;
@@ -2587,10 +2618,11 @@ $("btn-run").addEventListener("click", runForecast);
 $("btn-run-f").addEventListener("click", runForecast);
 
 ["p-throughput","p-sprintlen","p-late","p-horizon","p-runs","p-basis","p-backfill","p-daycount",
- "f-throughput","f-wip","f-inprog","f-start","f-conf"].forEach(function(id){
+ "f-throughput","f-tpunit","f-wip","f-inprog","f-start","f-conf"].forEach(function(id){
   $(id).addEventListener("change", function(){ renderTeams(); runForecast(); });
 });
 $("mon-filter").addEventListener("change", renderMonitor);
+$("f-tpunit").addEventListener("change", syncTpUnit);
 
 var modeButtons = document.querySelectorAll("[data-setmode]");
 for (var mb = 0; mb < modeButtons.length; mb++){
@@ -2709,11 +2741,25 @@ function parseDaily(text){
   return out;
 }
 
+function weekLen(){ return dayMode() === "cal" ? 7 : 5; }
+function tpUnit(){ var v = $("f-tpunit").value; return v === "week" || v === "2week" ? v : "day"; }
+function tpPeriod(){ var u = tpUnit(); return u === "week" ? weekLen() : u === "2week" ? 2 * weekLen() : 1; }
+
+/* the throughput label follows the chosen unit */
+function syncTpUnit(){
+  var u = tpUnit();
+  $("f-tp-lab").setAttribute("data-i18n", "f1.tp." + u);
+  $("f-tp-em").setAttribute("data-i18n", "f1.tp.em." + u);
+  $("f-tp-lab").innerHTML = t("f1.tp." + u);
+  $("f-tp-em").innerHTML = t("f1.tp.em." + u);
+}
+
 function readFlowParams(){
   var tp = parseDaily($("f-throughput").value);
   if (!tp.some(function(v){ return v > 0; })) tp = [1];
   return {
     tp: tp,
+    period: tpPeriod(),
     wip: Math.max(1, Math.round(+$("f-wip").value || 1)),
     inprog: Math.max(0, Math.round(+$("f-inprog").value || 0)),
     start: parseISO($("f-start").value) || todayMidnight(),
@@ -2733,12 +2779,26 @@ function runFlow(fp){
   var tp = fp.tp, L = tp.length;
   var reach = [];
   for (var m0 = 0; m0 < total; m0++) reach.push(new Uint16Array(R));
+  var P = fp.period || 1, fin = [];
   for (var r = 0; r < R; r++){
     var cum = 0, day = 0, m = 0;
-    while (m < total && day < MAXD){
-      day++;
-      cum += tp[Math.floor(Math.random() * L)];
-      while (m < total && m + 1 <= cum){ reach[m][r] = day; m++; }
+    if (P === 1){
+      while (m < total && day < MAXD){
+        day++;
+        cum += tp[Math.floor(Math.random() * L)];
+        while (m < total && m + 1 <= cum){ reach[m][r] = day; m++; }
+      }
+    } else {
+      /* one sampled period total, its finishes spread over random days of that period */
+      while (m < total && day < MAXD){
+        var v = tp[Math.floor(Math.random() * L)];
+        var c = Math.floor(v) + (Math.random() < v - Math.floor(v) ? 1 : 0);
+        fin.length = 0;
+        for (var j = 0; j < c; j++) fin.push(day + 1 + Math.floor(Math.random() * P));
+        fin.sort(function(a, b){ return a - b; });
+        for (j = 0; j < c && m < total; j++){ reach[m][r] = Math.min(MAXD, fin[j]); m++; }
+        day += P;
+      }
     }
     while (m < total){ reach[m][r] = MAXD; m++; }
   }
