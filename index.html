@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
   --ink:#000000;
@@ -301,6 +302,16 @@ td input:disabled,td select:disabled{background:var(--paper);color:var(--ink-3);
 .tlaxis span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .tlaxis span.first{transform:none}
 .tlaxis span.last{transform:translateX(-100%)}
+.cl-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+.cl-row:first-child{margin-top:0}
+.cl-grow{flex:1 1 240px}
+.cl-who{align-items:center;font-size:13.5px;color:var(--ink-2)}
+.cl-status{font-size:13px;color:var(--ink-3);margin-top:10px}
+.cl-bad{color:var(--ink);font-weight:600}
+.cl-sub{margin-top:20px;padding-top:16px;border-top:1px solid var(--rule)}
+.cl-sub h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:10px}
+.cl-table td{font-size:13.5px;padding:8px}
+.cl-table tr.cl-cur td{background:var(--signal-soft)}
 </style>
 </head>
 <body>
@@ -332,6 +343,17 @@ td input:disabled,td select:disabled{background:var(--paper);color:var(--ink-3);
   <div class="rule"></div>
   <p class="sub" data-i18n="hdr.sub" data-i18n-flow="hdr.sub.flow"></p>
 </header>
+
+<section id="cloud">
+  <div class="sechead">
+    <h2><span class="num">1</span><span data-i18n="cl.title">Cloud save</span></h2>
+    <span class="hint" data-i18n="cl.hint"></span>
+  </div>
+  <div class="panel">
+    <div id="cloud-body"></div>
+    <p class="note" style="margin-top:16px;font-size:13px" data-i18n="cl.note"></p>
+  </div>
+</section>
 
 <section>
   <div class="sechead">
@@ -691,6 +713,38 @@ var STR = {
     "hdr.sub.flow": "No sprints? Feed it how many items your team finishes per day and a backlog labelled with the teams and competences you depend on. It forecasts when each item is likely to be pulled, gives the date each dependency has to be raised so the answer is back before the work starts, and keeps a clock on every request already raised — time elapsed, time left to P50 and P85, and which dependencies are critical.",
     "mode.sprint": "Sprints", "mode.flow": "Flow/Kanban", "mode.aria": "Planning approach",
 
+    "cl.title": "Cloud save", "cl.hint": "Save forecasts to the database and share them with teammates",
+    "cl.off": "Cloud save is not configured. Your setup is kept in this browser only.",
+    "cl.nolib": "The cloud library did not load — are you offline? Your setup is still kept in this browser.",
+    "cl.email": "Email", "cl.email.em": "we send a one-time sign-in link — no password",
+    "cl.send": "Send sign-in link",
+    "cl.sent": "Check your inbox at {email} — the link signs you in on this page.",
+    "cl.login.link": "Sign in to open the forecast that was shared with you.",
+    "cl.signedin": "Signed in as {email}", "cl.signout": "Sign out",
+    "cl.name": "Forecast name", "cl.name.ph": "e.g. Payments Q1", "cl.shared": "shared with you",
+    "cl.save.new": "Save to cloud", "cl.save.now": "Save now", "cl.save.copy": "Save as copy",
+    "cl.copy.prompt": "Name of the copy", "cl.copy.name": "{name} (copy)", "cl.copied": "Saved as a new forecast — you are now working on the copy.",
+    "cl.copylink": "Copy link", "cl.linkcopied": "Link copied", "cl.close": "Work locally",
+    "cl.cur.none": "This setup lives only in this browser. Name it and save it to the cloud — after that every change saves automatically.",
+    "cl.st.saved": "All changes saved · {time}", "cl.st.saving": "Saving…", "cl.st.dirty": "Unsaved changes — saving shortly",
+    "cl.st.readonly": "View only — your changes stay in this browser",
+    "cl.st.error": "Could not save: {msg}", "cl.err": "Error: {msg}",
+    "cl.conflict": "Someone else saved a newer version of this forecast.",
+    "cl.conflict.load": "Load their version", "cl.conflict.keep": "Overwrite with mine",
+    "cl.gone": "That forecast was deleted or is no longer shared with you. Your copy stays in this browser.",
+    "cl.notfound": "That forecast does not exist or is not shared with this account.",
+    "cl.open.confirm": "Opening replaces the setup on screen, which is not saved in the cloud. Continue?",
+    "cl.share.title": "Share this forecast", "cl.share.ph": "teammate@company.com",
+    "cl.share.edit": "Can edit", "cl.share.view": "View only", "cl.share.add": "Share",
+    "cl.share.none": "Not shared with anyone yet.",
+    "cl.share.note": "They sign in here with that email address and find the forecast in their list. Send them the link to open it directly.",
+    "cl.remove": "Remove",
+    "cl.list.title": "Your forecasts", "cl.list.none": "No saved forecasts yet.",
+    "cl.th.name": "Name", "cl.th.owner": "Owner", "cl.th.updated": "Changed",
+    "cl.me": "you", "cl.open": "Open", "cl.opened": "open now", "cl.delete": "Delete", "cl.leave": "Remove from my list",
+    "cl.del.confirm": "Delete “{name}” from the cloud — also for everyone it is shared with?",
+    "cl.leave.confirm": "Remove “{name}” from your list? The owner keeps it.",
+    "cl.note": "Forecasts are stored in a Supabase database. Row-level security lets only you and the people you share a forecast with read it. A forecast you open stays linked: edits save automatically, and if a teammate saved in the meantime you choose whose version wins. Everything also stays in this browser, so the page works offline.",
     "f1.title": "Flow history",
     "f1.hint": "Items finished per day, week or two weeks — no sprints needed",
     "f1.tp.day": "Daily throughput", "f1.tp.em.day": "items finished each day, oldest first — include the zeros",
@@ -955,6 +1009,38 @@ var STR = {
     "hdr.sub.flow": "Bez sprintów? Podaj, ile elementów zespół kończy dziennie, oraz backlog z oznaczonymi zespołami i kompetencjami, od których zależycie. Narzędzie prognozuje, kiedy każdy element prawdopodobnie zostanie pobrany, podaje datę, do której trzeba zgłosić każdą zależność, by odpowiedź wróciła przed rozpoczęciem pracy, i mierzy czas każdego już zgłoszonego żądania — ile upłynęło, ile zostało do P50 i P85 oraz które zależności są krytyczne.",
     "mode.sprint": "Sprinty", "mode.flow": "Flow/Kanban", "mode.aria": "Podejście do planowania",
 
+    "cl.title": "Zapis w chmurze", "cl.hint": "Zapisuj prognozy w bazie danych i udostępniaj je zespołowi",
+    "cl.off": "Zapis w chmurze nie jest skonfigurowany. Ustawienia są przechowywane tylko w tej przeglądarce.",
+    "cl.nolib": "Biblioteka chmury się nie wczytała — brak połączenia? Ustawienia wciąż są przechowywane w tej przeglądarce.",
+    "cl.email": "E-mail", "cl.email.em": "wyślemy jednorazowy link logowania — bez hasła",
+    "cl.send": "Wyślij link logowania",
+    "cl.sent": "Sprawdź skrzynkę {email} — link zaloguje Cię na tej stronie.",
+    "cl.login.link": "Zaloguj się, aby otworzyć udostępnioną Ci prognozę.",
+    "cl.signedin": "Zalogowano jako {email}", "cl.signout": "Wyloguj",
+    "cl.name": "Nazwa prognozy", "cl.name.ph": "np. Płatności Q1", "cl.shared": "udostępniona Tobie",
+    "cl.save.new": "Zapisz w chmurze", "cl.save.now": "Zapisz teraz", "cl.save.copy": "Zapisz jako kopię",
+    "cl.copy.prompt": "Nazwa kopii", "cl.copy.name": "{name} (kopia)", "cl.copied": "Zapisano jako nową prognozę — pracujesz teraz na kopii.",
+    "cl.copylink": "Kopiuj link", "cl.linkcopied": "Skopiowano link", "cl.close": "Pracuj lokalnie",
+    "cl.cur.none": "Te ustawienia są tylko w tej przeglądarce. Nadaj nazwę i zapisz w chmurze — potem każda zmiana zapisuje się automatycznie.",
+    "cl.st.saved": "Wszystkie zmiany zapisane · {time}", "cl.st.saving": "Zapisywanie…", "cl.st.dirty": "Niezapisane zmiany — zapis za chwilę",
+    "cl.st.readonly": "Tylko podgląd — Twoje zmiany zostają w tej przeglądarce",
+    "cl.st.error": "Nie udało się zapisać: {msg}", "cl.err": "Błąd: {msg}",
+    "cl.conflict": "Ktoś inny zapisał nowszą wersję tej prognozy.",
+    "cl.conflict.load": "Wczytaj jego wersję", "cl.conflict.keep": "Nadpisz moją",
+    "cl.gone": "Ta prognoza została usunięta albo nie jest już Tobie udostępniona. Twoja kopia zostaje w tej przeglądarce.",
+    "cl.notfound": "Ta prognoza nie istnieje albo nie jest udostępniona temu kontu.",
+    "cl.open.confirm": "Otwarcie zastąpi ustawienia na ekranie, które nie są zapisane w chmurze. Kontynuować?",
+    "cl.share.title": "Udostępnij prognozę", "cl.share.ph": "osoba@firma.pl",
+    "cl.share.edit": "Może edytować", "cl.share.view": "Tylko podgląd", "cl.share.add": "Udostępnij",
+    "cl.share.none": "Jeszcze nikomu nieudostępniona.",
+    "cl.share.note": "Osoba loguje się tutaj tym adresem e-mail i znajduje prognozę na swojej liście. Wyślij jej link, aby otworzyła ją od razu.",
+    "cl.remove": "Usuń",
+    "cl.list.title": "Twoje prognozy", "cl.list.none": "Brak zapisanych prognoz.",
+    "cl.th.name": "Nazwa", "cl.th.owner": "Właściciel", "cl.th.updated": "Zmieniono",
+    "cl.me": "Ty", "cl.open": "Otwórz", "cl.opened": "otwarta", "cl.delete": "Usuń", "cl.leave": "Usuń z mojej listy",
+    "cl.del.confirm": "Usunąć „{name}” z chmury — także dla osób, którym ją udostępniono?",
+    "cl.leave.confirm": "Usunąć „{name}” z Twojej listy? Właściciel ją zachowa.",
+    "cl.note": "Prognozy są zapisywane w bazie Supabase. Zabezpieczenia na poziomie wierszy pozwalają je czytać tylko Tobie i osobom, którym udostępnisz prognozę. Otwarta prognoza pozostaje połączona: zmiany zapisują się automatycznie, a jeśli ktoś z zespołu zapisał w międzyczasie, wybierasz, czyja wersja wygrywa. Wszystko zostaje też w tej przeglądarce, więc strona działa offline.",
     "f1.title": "Historia przepływu",
     "f1.hint": "Elementy ukończone dziennie, tygodniowo lub co 2 tygodnie — bez sprintów",
     "f1.tp.day": "Dzienna przepustowość", "f1.tp.em.day": "elementy ukończone każdego dnia, od najstarszego — razem z zerami",
@@ -1265,6 +1351,7 @@ function applyLang(){
     btns[k].setAttribute("aria-pressed", btns[k].getAttribute("data-lang") === LANG ? "true" : "false");
   }
   if (typeof syncToggleLabels === "function") syncToggleLabels();
+  if (typeof renderCloud === "function" && $("cloud-body")) renderCloud();
 }
 
 function setLang(code){
@@ -2513,6 +2600,7 @@ function applySetup(d, withLanguage){
 var STORE_KEY = "lan-dependency-forecast-v2";
 function saveLocal(){
   try { localStorage.setItem(STORE_KEY, JSON.stringify(getSetup())); } catch (e){ /* private mode or full */ }
+  if (typeof cloudTouch === "function") cloudTouch();
 }
 function loadLocal(){
   try {
@@ -3180,6 +3268,405 @@ function renderMonitor(){
   $("mon-calib").innerHTML = ch;
 }
 
+/* ---------- cloud save (Supabase) ----------
+   Private forecasts with sharing by email; row-level security in supabase/schema.sql enforces it.
+   The publishable key is public by design — never put the secret / service_role key here. */
+
+var SUPABASE_URL = "https://bnjnyutvpdbtbtfwauhz.supabase.co";
+var SUPABASE_KEY = "sb_publishable_CXxVDYnTjHHzvWWKpeLixg_TAN4eZUN";
+var CLOUD_KEY = "lan-dependency-forecast-cloud";
+
+var sb = null, cloudUser = null, cloudState = "init";
+var cloudCur = null;          /* { id, name, updated_at, mine, canEdit, hash, dirty, user } */
+var cloudList = [], cloudShares = [];
+var cloudTimer = null, cloudBusy = false, cloudAgain = false;
+var cloudStat = { k: "" }, cloudFlash = null;
+var cloudLinkId = (/[?&]f=([0-9a-f-]{36})/i.exec(location.search) || [])[1] || null;
+
+function hashStr(s){
+  var h = 5381;
+  for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return String(h >>> 0);
+}
+function setupHash(){ var d = getSetup(); delete d.parameters.language; return hashStr(JSON.stringify(d)); }
+function cloudKeep(){
+  try {
+    if (cloudCur) localStorage.setItem(CLOUD_KEY, JSON.stringify(cloudCur));
+    else localStorage.removeItem(CLOUD_KEY);
+  } catch (e){ /* private mode */ }
+}
+function fmtStamp(s){
+  var d = new Date(s);
+  return isNaN(d) ? "" : d.toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+function cloudLink(id){ return location.origin + location.pathname + "?f=" + id; }
+
+function cloudInit(){
+  try { cloudCur = JSON.parse(localStorage.getItem(CLOUD_KEY) || "null"); } catch (e){ cloudCur = null; }
+  if (!SUPABASE_URL || !SUPABASE_KEY){ cloudState = "off"; renderCloud(); return; }
+  if (!window.supabase || !window.supabase.createClient){ cloudState = "nolib"; renderCloud(); return; }
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" }
+  });
+  cloudState = "out";
+  renderCloud();
+  sb.auth.onAuthStateChange(function(ev, session){
+    var u = session ? session.user : null;
+    var was = cloudUser ? cloudUser.id : null;
+    cloudUser = u;
+    /* no Supabase calls inside this callback: defer them */
+    setTimeout(function(){
+      if (!u){ cloudState = "out"; renderCloud(); return; }
+      cloudState = "in";
+      if (was !== u.id) cloudAfterLogin(); else renderCloud();
+    }, 0);
+  });
+}
+
+function cloudAfterLogin(){
+  if (cloudCur && cloudCur.user !== cloudUser.id){ cloudCur = null; cloudKeep(); }
+  renderCloud();
+  var next = cloudLinkId && (!cloudCur || cloudCur.id !== cloudLinkId)
+    ? cloudOpen(cloudLinkId, true)
+    : cloudCur ? cloudCheck() : Promise.resolve();
+  cloudLinkId = null;
+  next.then(cloudRefreshList);
+}
+
+function cloudErr(e){
+  cloudStatus("error", (e && (e.message || e.error_description)) || String(e));
+}
+function cloudStatus(k, msg){
+  cloudStat = { k: k, msg: msg || "" };
+  var el = $("cloud-status");
+  if (el) el.innerHTML = cloudStatusHtml();
+}
+function cloudStatusHtml(){
+  var s = cloudStat;
+  if (!cloudCur) return s.k === "error" ? '<span class="cl-bad">' + esc(t("cl.err", { msg: s.msg })) + '</span>' : "";
+  if (!cloudCur.canEdit) return esc(t("cl.st.readonly"));
+  if (s.k === "saving") return esc(t("cl.st.saving"));
+  if (s.k === "error") return '<span class="cl-bad">' + esc(t("cl.st.error", { msg: s.msg })) + '</span>';
+  if (cloudCur.dirty) return esc(t("cl.st.dirty"));
+  return esc(t("cl.st.saved", { time: fmtStamp(cloudCur.updated_at) }));
+}
+
+/* called from saveLocal(): every change to the setup lands here */
+function cloudTouch(){
+  if (!cloudCur || !cloudCur.canEdit) return;
+  var h = setupHash();
+  if (h === cloudCur.hash && !cloudCur.dirty) return;
+  cloudCur.dirty = h !== cloudCur.hash;
+  cloudKeep();
+  if (!cloudCur.dirty) return;
+  cloudStatus("dirty");
+  if (!sb || !cloudUser || cloudState !== "in") return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(function(){ cloudSave(false); }, 2000);
+}
+
+function cloudSave(force){
+  if (!sb || !cloudUser || !cloudCur || !cloudCur.canEdit) return Promise.resolve();
+  if (cloudBusy){ cloudAgain = true; return Promise.resolve(); }
+  clearTimeout(cloudTimer);
+  var data = getSetup(), h = setupHash();
+  cloudBusy = true;
+  cloudStatus("saving");
+  var q = sb.from("forecasts").update({ data: data, name: cloudCur.name }).eq("id", cloudCur.id);
+  if (!force) q = q.eq("updated_at", cloudCur.updated_at);
+  return q.select("id,name,updated_at").then(function(res){
+    cloudBusy = false;
+    if (res.error) return cloudErr(res.error);
+    if (!res.data || !res.data.length) return cloudLost();
+    cloudCur.updated_at = res.data[0].updated_at;
+    cloudCur.hash = h;
+    cloudCur.dirty = setupHash() !== h;
+    cloudCur.conflict = false;
+    cloudKeep();
+    cloudStatus("saved");
+    if (cloudCur.dirty || cloudAgain){ cloudAgain = false; cloudTimer = setTimeout(function(){ cloudSave(false); }, 800); }
+    cloudRefreshList();
+  }, function(e){ cloudBusy = false; cloudErr(e); });
+}
+
+/* the guarded update matched no row: someone saved in between, or the forecast is gone */
+function cloudLost(){
+  return sb.from("forecasts").select("id,updated_at").eq("id", cloudCur.id).maybeSingle().then(function(res){
+    if (res.error) return cloudErr(res.error);
+    if (!res.data){ cloudFlash = "cl.gone"; cloudCur = null; cloudKeep(); renderCloud(); cloudRefreshList(); return; }
+    cloudCur.conflict = true;
+    cloudKeep();
+    renderCloud();
+  });
+}
+
+/* on login with a linked forecast: pull a newer server version, or push our offline edits */
+function cloudCheck(){
+  return sb.from("forecasts").select("id,name,updated_at").eq("id", cloudCur.id).maybeSingle().then(function(res){
+    if (res.error) return cloudErr(res.error);
+    if (!res.data){ cloudFlash = "cl.gone"; cloudCur = null; cloudKeep(); renderCloud(); return; }
+    if (res.data.updated_at !== cloudCur.updated_at){
+      if (cloudCur.dirty && cloudCur.canEdit){ cloudCur.conflict = true; cloudKeep(); renderCloud(); return; }
+      return cloudOpen(cloudCur.id, true);
+    }
+    if (cloudCur.dirty) return cloudSave(false);
+    renderCloud();
+  });
+}
+
+function cloudOpen(id, quiet){
+  if (!quiet && cloudCur && cloudCur.id !== id && cloudCur.dirty && cloudCur.canEdit) cloudSave(false);
+  if (!quiet && !cloudCur && !confirm(t("cl.open.confirm"))) return Promise.resolve();
+  return Promise.all([
+    sb.from("forecasts").select("id,name,owner,data,updated_at").eq("id", id).maybeSingle(),
+    sb.rpc("can_edit_forecast", { fid: id })
+  ]).then(function(r){
+    var res = r[0];
+    if (res.error) return cloudErr(res.error);
+    if (!res.data){ cloudFlash = "cl.notfound"; renderCloud(); return; }
+    var row = res.data;
+    applySetup(row.data, false);
+    if (row.data && row.data.parameters && row.data.parameters.flow) syncTpUnit();
+    renderTeams(); renderTable();
+    cloudCur = { id: row.id, name: row.name, updated_at: row.updated_at, user: cloudUser.id,
+                 mine: row.owner === cloudUser.id, canEdit: row.owner === cloudUser.id || r[1].data === true,
+                 hash: setupHash(), dirty: false };
+    cloudKeep();
+    cloudStat = { k: "saved" };
+    runForecast();
+    renderCloud();
+    cloudLoadShares();
+  }, cloudErr);
+}
+
+function cloudCreate(name, copy){
+  name = String(name || "").trim();
+  if (!name){ var inp = $("cl-name"); if (inp) inp.focus(); return; }
+  cloudStatus("saving");
+  return sb.from("forecasts").insert({ name: name, data: getSetup() })
+    .select("id,name,updated_at").single().then(function(res){
+      if (res.error) return cloudErr(res.error);
+      cloudCur = { id: res.data.id, name: res.data.name, updated_at: res.data.updated_at, user: cloudUser.id,
+                   mine: true, canEdit: true, hash: setupHash(), dirty: false };
+      cloudKeep();
+      cloudStat = { k: "saved" };
+      cloudShares = [];
+      cloudFlash = copy ? "cl.copied" : null;
+      renderCloud();
+      cloudRefreshList();
+    }, cloudErr);
+}
+
+function cloudRefreshList(){
+  if (!sb || !cloudUser) return Promise.resolve();
+  return sb.from("forecasts").select("id,name,owner,owner_email,updated_at")
+    .order("updated_at", { ascending: false }).then(function(res){
+      if (res.error) return cloudErr(res.error);
+      cloudList = res.data || [];
+      renderCloudList();
+    });
+}
+
+function cloudLoadShares(){
+  cloudShares = [];
+  if (!cloudCur || !cloudCur.mine){ renderCloudShares(); return Promise.resolve(); }
+  return sb.from("forecast_shares").select("email,can_edit").eq("forecast_id", cloudCur.id)
+    .order("email").then(function(res){
+      if (res.error) return cloudErr(res.error);
+      cloudShares = res.data || [];
+      renderCloudShares();
+    });
+}
+
+/* ---------- cloud UI ---------- */
+
+function renderCloud(){
+  var el = $("cloud-body");
+  if (!el) return;
+  var h = "";
+  if (cloudState === "init"){ el.innerHTML = ""; return; }
+  if (cloudFlash) h += '<div class="msg">' + esc(t(cloudFlash)) + '</div>';
+  if (cloudState === "off" || cloudState === "nolib"){
+    el.innerHTML = h + '<p class="note">' + t(cloudState === "off" ? "cl.off" : "cl.nolib") + '</p>';
+    return;
+  }
+  if (cloudState === "out" || !cloudUser){
+    h += '<div class="cl-row">' +
+         '<label class="cl-grow"><span class="lab"><span>' + t("cl.email") + '</span> <em>' + t("cl.email.em") + '</em></span>' +
+         '<input type="text" id="cl-email" inputmode="email" autocomplete="email" placeholder="name@company.com"></label>' +
+         '<button type="button" data-cloud="login">' + t("cl.send") + '</button></div>' +
+         '<div id="cl-login-msg">' + (cloudLinkId ? '<div class="msg">' + t("cl.login.link") + '</div>' : '') + '</div>';
+    el.innerHTML = h;
+    return;
+  }
+  h += '<div class="cl-row cl-who"><span>' + esc(t("cl.signedin", { email: cloudUser.email || "" })) + '</span>' +
+       '<button type="button" class="ghost mini" data-cloud="logout">' + t("cl.signout") + '</button></div>';
+
+  var ro = cloudCur && !cloudCur.canEdit;
+  h += '<div class="cl-row">' +
+       '<label class="cl-grow"><span class="lab"><span>' + t("cl.name") + '</span>' +
+       (cloudCur ? (cloudCur.mine ? '' : ' <span class="tag comp">' + t("cl.shared") + '</span>') : '') + '</span>' +
+       '<input type="text" id="cl-name" maxlength="200" placeholder="' + esc(t("cl.name.ph")) + '" value="' +
+       esc(cloudCur ? cloudCur.name : "") + '"' + (ro ? ' disabled' : '') + '></label>';
+  if (!cloudCur){
+    h += '<button type="button" data-cloud="create">' + t("cl.save.new") + '</button></div>' +
+         '<p class="cl-status">' + t("cl.cur.none") + '</p>';
+  } else {
+    h += (cloudCur.canEdit ? '<button type="button" data-cloud="save">' + t("cl.save.now") + '</button>' : '') +
+         '<button type="button" class="ghost" data-cloud="copy">' + t("cl.save.copy") + '</button>' +
+         '<button type="button" class="ghost" data-cloud="link">' + t("cl.copylink") + '</button>' +
+         '<button type="button" class="ghost" data-cloud="close">' + t("cl.close") + '</button></div>' +
+         '<p class="cl-status" id="cloud-status">' + cloudStatusHtml() + '</p>';
+    if (cloudCur.conflict){
+      h += '<div class="msg bad">' + t("cl.conflict") +
+           ' <button type="button" class="mini" data-cloud="theirs">' + t("cl.conflict.load") + '</button>' +
+           ' <button type="button" class="mini" data-cloud="mine">' + t("cl.conflict.keep") + '</button></div>';
+    }
+  }
+  h += '<div id="cl-shares"></div><div id="cl-list" class="cl-sub"></div>';
+  el.innerHTML = h;
+  renderCloudShares();
+  renderCloudList();
+}
+
+function renderCloudShares(){
+  var el = $("cl-shares");
+  if (!el) return;
+  if (!cloudCur || !cloudCur.mine){ el.innerHTML = ""; el.className = ""; return; }
+  el.className = "cl-sub";
+  var h = '<h3>' + t("cl.share.title") + '</h3>' +
+          '<div class="cl-row"><label class="cl-grow"><input type="text" id="cl-share-email" inputmode="email" placeholder="' +
+          esc(t("cl.share.ph")) + '"></label>' +
+          '<select id="cl-share-perm" style="width:auto"><option value="edit">' + t("cl.share.edit") + '</option>' +
+          '<option value="view">' + t("cl.share.view") + '</option></select>' +
+          '<button type="button" data-cloud="share">' + t("cl.share.add") + '</button></div>';
+  if (!cloudShares.length) h += '<p class="cl-status">' + t("cl.share.none") + '</p>';
+  else {
+    h += '<table class="cl-table"><tbody>';
+    cloudShares.forEach(function(s){
+      h += '<tr><td>' + esc(s.email) + '</td><td><span class="tag ' + (s.can_edit ? 'ready' : 'done') + '">' +
+           t(s.can_edit ? "cl.share.edit" : "cl.share.view") + '</span></td>' +
+           '<td style="text-align:right"><button type="button" class="ghost mini" data-cloud="unshare" data-email="' +
+           esc(s.email) + '">' + t("cl.remove") + '</button></td></tr>';
+    });
+    h += '</tbody></table>';
+  }
+  h += '<p class="cl-status">' + t("cl.share.note") + '</p>';
+  el.innerHTML = h;
+}
+
+function renderCloudList(){
+  var el = $("cl-list");
+  if (!el) return;
+  var h = '<h3>' + t("cl.list.title") + '</h3>';
+  if (!cloudList.length) h += '<p class="cl-status">' + t("cl.list.none") + '</p>';
+  else {
+    h += '<table class="cl-table"><thead><tr><th>' + t("cl.th.name") + '</th><th>' + t("cl.th.owner") + '</th><th>' +
+         t("cl.th.updated") + '</th><th></th></tr></thead><tbody>';
+    cloudList.forEach(function(f){
+      var mine = f.owner === cloudUser.id, cur = cloudCur && cloudCur.id === f.id;
+      h += '<tr' + (cur ? ' class="cl-cur"' : '') + '><td>' + esc(f.name) + '</td><td>' +
+           (mine ? t("cl.me") : esc(f.owner_email || "")) + '</td><td>' + fmtStamp(f.updated_at) + '</td>' +
+           '<td style="text-align:right;white-space:nowrap">' +
+           (cur ? '<span class="tag ready">' + t("cl.opened") + '</span>'
+                : '<button type="button" class="mini" data-cloud="open" data-id="' + f.id + '">' + t("cl.open") + '</button>') +
+           (mine ? ' <button type="button" class="ghost mini" data-cloud="delete" data-id="' + f.id + '">' + t("cl.delete") + '</button>'
+                 : ' <button type="button" class="ghost mini" data-cloud="leave" data-id="' + f.id + '">' + t("cl.leave") + '</button>') +
+           '</td></tr>';
+    });
+    h += '</tbody></table>';
+  }
+  el.innerHTML = h;
+}
+
+function cloudCopyText(text){
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+  var ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch (e){ /* ignore */ }
+  document.body.removeChild(ta);
+  return Promise.resolve();
+}
+
+$("cloud-body").addEventListener("click", function(e){
+  var b = e.target.closest("[data-cloud]");
+  if (!b) return;
+  var a = b.getAttribute("data-cloud"), id = b.getAttribute("data-id");
+  cloudFlash = null;
+  if (a === "login"){
+    var email = ($("cl-email").value || "").trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ $("cl-email").focus(); return; }
+    b.disabled = true;
+    var back = location.origin + location.pathname + (cloudLinkId ? "?f=" + cloudLinkId : "");
+    sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: back } }).then(function(res){
+      b.disabled = false;
+      $("cl-login-msg").innerHTML = res.error
+        ? '<div class="msg bad">' + esc(t("cl.err", { msg: res.error.message })) + '</div>'
+        : '<div class="msg">' + esc(t("cl.sent", { email: email })) + '</div>';
+    });
+  } else if (a === "logout"){
+    var go = function(){ sb.auth.signOut(); };
+    if (cloudCur && cloudCur.dirty && cloudCur.canEdit) cloudSave(false).then(go); else go();
+  } else if (a === "create"){
+    cloudCreate($("cl-name").value, false);
+  } else if (a === "save"){
+    cloudSave(false);
+  } else if (a === "copy"){
+    var base = cloudCur ? cloudCur.name : "";
+    var nm = prompt(t("cl.copy.prompt"), t("cl.copy.name", { name: base }));
+    if (nm) cloudCreate(nm, true);
+  } else if (a === "link"){
+    cloudCopyText(cloudLink(cloudCur.id)).then(function(){ cloudStatus(cloudStat.k); b.textContent = t("cl.linkcopied");
+      setTimeout(function(){ b.textContent = t("cl.copylink"); }, 1800); });
+  } else if (a === "close"){
+    if (cloudCur.dirty && cloudCur.canEdit) cloudSave(false);
+    cloudCur = null; cloudKeep(); cloudShares = []; renderCloud();
+  } else if (a === "theirs"){
+    cloudOpen(cloudCur.id, true);
+  } else if (a === "mine"){
+    cloudCur.conflict = false; cloudSave(true).then(renderCloud);
+  } else if (a === "open"){
+    cloudOpen(id, false);
+  } else if (a === "delete" || a === "leave"){
+    var f = cloudList.filter(function(x){ return x.id === id; })[0];
+    if (!f || !confirm(t(a === "delete" ? "cl.del.confirm" : "cl.leave.confirm", { name: f.name }))) return;
+    var q = a === "delete"
+      ? sb.from("forecasts").delete().eq("id", id)
+      : sb.from("forecast_shares").delete().eq("forecast_id", id).eq("email", (cloudUser.email || "").toLowerCase());
+    q.then(function(res){
+      if (res.error) return cloudErr(res.error);
+      if (cloudCur && cloudCur.id === id){ cloudCur = null; cloudKeep(); renderCloud(); }
+      cloudRefreshList();
+    });
+  } else if (a === "share"){
+    var se = ($("cl-share-email").value || "").trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(se)){ $("cl-share-email").focus(); return; }
+    sb.from("forecast_shares").upsert({ forecast_id: cloudCur.id, email: se, can_edit: $("cl-share-perm").value === "edit" })
+      .then(function(res){ if (res.error) return cloudErr(res.error); cloudLoadShares(); });
+  } else if (a === "unshare"){
+    sb.from("forecast_shares").delete().eq("forecast_id", cloudCur.id).eq("email", b.getAttribute("data-email"))
+      .then(function(res){ if (res.error) return cloudErr(res.error); cloudLoadShares(); });
+  }
+});
+
+$("cloud-body").addEventListener("change", function(e){
+  if (e.target.id === "cl-name" && cloudCur && cloudCur.canEdit){
+    var v = e.target.value.trim();
+    if (!v){ e.target.value = cloudCur.name; return; }
+    cloudCur.name = v; cloudCur.dirty = true; cloudKeep(); cloudSave(false);
+  }
+});
+$("cloud-body").addEventListener("keydown", function(e){
+  if (e.key !== "Enter") return;
+  var map = { "cl-email": "login", "cl-share-email": "share" };
+  if (!cloudCur && e.target.id === "cl-name") map["cl-name"] = "create";
+  var a = map[e.target.id];
+  if (!a) return;
+  e.preventDefault();
+  var b = $("cloud-body").querySelector('[data-cloud="' + a + '"]');
+  if (b) b.click();
+});
+
 /* ---------- collapsible sections ---------- */
 
 var CHEVRON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" ' +
@@ -3261,6 +3748,7 @@ applyLang();
 renderTeams();
 renderTable();
 runForecast();
+cloudInit();
 
 </script>
 </body>
